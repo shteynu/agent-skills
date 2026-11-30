@@ -24,6 +24,9 @@ writing to the decision log or queue. The evaluation set is in
 [references/eval-set.md](references/eval-set.md), opened when this skill
 changes or an agent got a gate wrong in use.
 
+Conditional: `Working standalone` — the project has no binding, decision
+queue or decision log, or a skill this one links to is not available.
+
 ## The rule
 
 A transition the project binding assigns to a person is performed by that
@@ -108,3 +111,26 @@ When a person rejects a provisional decision, every unit derived from it is
 reopened and redone from that point. The lineage in
 [pipeline-artifacts](../pipeline-artifacts/SKILL.md) `Provenance` is what
 finds them; do not patch the downstream units by hand.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** every decision of a kind in `Kinds of decision` belongs to
+  the person you work with. Nothing is decided provisionally: put the
+  question to them, hold the dependent work and continue with independent
+  work.
+- **No decision log or queue:** the packet from `Preparing a decision` goes
+  to that person in the conversation. Quote their answer in their words,
+  with the date, in your report. If the project keeps decisions somewhere (a
+  records folder, an issue tracker), record it there too, with their leave.
+  `Identifiers` applies only once a queue or log file exists.
+- **Unattended, nobody to ask:** dependent work waits; the closing report
+  lists every open decision with its packet.
+
+Parent rules in brief:
+
+- [pipeline-artifacts](../pipeline-artifacts/SKILL.md): a status change is a
+  recorded event (who, when, from, to, on what evidence), and the `inputs`
+  of each file are what find the downstream work when a decision is
+  rejected.

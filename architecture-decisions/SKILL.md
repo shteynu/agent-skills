@@ -18,6 +18,10 @@ between roles. The record skeleton is
 [references/adr-template.md](references/adr-template.md), opened when
 writing one.
 
+Conditional: `Working standalone` — the project has no records directory, no
+named owner or no file schemas between roles, or a skill this one links to is
+not available.
+
 ## When a decision needs a record
 
 Write a record when the decision:
@@ -64,6 +68,28 @@ of consumers. Validation against the schema is code, run on both sides
 
 A change that cannot be rolled out this way (a meaning changes, not only a
 shape) needs its own record and a migration plan.
+
+## Working standalone
+
+Without the tree:
+
+- **No records directory:** propose `docs/adr/NNNN-<title>.md` and ask
+  before creating it, or give the record in the reply if the person prefers.
+- **No owner named:** the person you work with approves the record; it stays
+  `proposed` until they say otherwise.
+- **No roles exchanging files:** `Schemas as contracts` and `Changing a
+  schema` apply to any interface the decision changes — an API, a file or
+  storage format, a database schema, an event.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): statements about the current
+  system rest on code you read or checks that ran, labelled as such; nothing
+  unrun is reported as passed.
+- [human-gates](../human-gates/SKILL.md): approving the record is the
+  owner's decision; work built on a `proposed` record is provisional.
+- [pipeline-artifacts](../pipeline-artifacts/SKILL.md): validation against a
+  schema is code, run on both the producing and the consuming side.
 
 ## Contract
 

@@ -16,6 +16,9 @@ version; `Lineage` — you need to know what a unit came from or what depends
 on it; `Change log` — a version is published or deprecated; `Deprecation` — a
 version should stop being used.
 
+Conditional: `Working standalone` — no binding chooses the version scheme, or
+the project has no pipeline files.
+
 ## Published is immutable
 
 Once a version is published — handed to anyone outside the pipeline, used to
@@ -55,3 +58,20 @@ A version that should no longer be used is marked deprecated with the
 reason and its replacement. It is kept and still resolves, because earlier
 results reference it. Deletion is for drafts and for content that must be
 removed for legal or privacy reasons; the removal itself is logged.
+
+## Working standalone
+
+Without the tree:
+
+- **No version scheme:** number versions `1`, `2`, `3`; use
+  `major.minor.patch` only when consumers must tell a breaking change.
+- **No approver named:** the person you work with approves publication;
+  record their name in the change log as they gave it.
+- **No provenance fields:** record inputs as `<id>@<version>` in a header or
+  a sidecar file.
+
+Parent rules in brief:
+
+- [pipeline-artifacts](../pipeline-artifacts/SKILL.md): every file carries
+  `id`, `schema`, `produced_by`, `inputs`, `produced_at` and `status`;
+  `inputs` is never empty for a derived file.

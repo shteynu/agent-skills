@@ -21,6 +21,9 @@ A filled example of the envelope is in
 [references/envelope-example.md](references/envelope-example.md), opened when
 writing the first file of a new type.
 
+Conditional: `Working standalone` — the project declares no schemas, statuses
+or file layout, or a skill this one links to is not available.
+
 ## Unit of work
 
 The pipeline moves units of work: whatever one pass of the pipeline produces
@@ -90,3 +93,31 @@ is a defect in the pipeline definition: escalate it.
   rollout; see [architecture-decisions](../architecture-decisions/SKILL.md).
 - Keep human-readable formats (YAML, JSON, Markdown with frontmatter) so a
   person can audit a unit without tools.
+
+## Working standalone
+
+Without the tree:
+
+- **No declared schema:** before writing, state the shape you write (fields
+  and their meaning) at the top of the file or in the report, and check your
+  output against it. An input with no stated shape is read as a claim: name
+  every part of it you rely on.
+- **No status model:** use `draft`, `in review`, `approved`, `rejected`.
+  Only the person you work with moves a unit to `approved` or `rejected`.
+- **No provenance convention:** put at least `produced_by`, `inputs`,
+  `produced_at` and `status` in the file's header or front matter.
+- **No binding naming a schema directory:** keep schemas beside the files
+  they describe and say where in the report.
+
+Parent rules in brief:
+
+- [agent-foundations](../agent-foundations/SKILL.md): stay in role, make no
+  claim without evidence, never invent, report failures as they are, stop on
+  a block and name it.
+- [provenance-versioning](../provenance-versioning/SKILL.md): a published
+  version never changes; a correction is a new version.
+- [human-gates](../human-gates/SKILL.md): a transition that belongs to a
+  person is performed by that person.
+- [architecture-decisions](../architecture-decisions/SKILL.md): a schema
+  changes consumer first: consumers accept both versions before the producer
+  switches.

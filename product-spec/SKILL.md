@@ -33,6 +33,9 @@ opened when writing a spec. The evaluation set is
 [references/eval-set.md](references/eval-set.md), opened when this skill
 changes.
 
+Conditional: `Working standalone` — there is no binding, no place for specs,
+or no downstream roles, or a skill this one links to is not available.
+
 ## What a spec is for
 
 A specification is the input of the architect, the implementer, the
@@ -90,6 +93,28 @@ It says what must be true when the work is done, not how to build it.
 - When the implementer, reviewer or QA reports that the spec is silent or
   wrong, answer with a new version or a question to the owner. Never answer
   in a message that leaves the spec unchanged.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** the person you work with approves the spec; there is no
+  provisional approval, and open questions go to them.
+- **No place for specs:** propose `docs/specs/<name>.md`, or give the spec
+  in the reply if the person prefers.
+- **No downstream roles:** write it for a reader without the conversation
+  all the same; the person may build and test from it themselves.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): each criterion names the check
+  that proves it, and its result is reported as passed, failed, blocked or
+  not run.
+- [human-gates](../human-gates/SKILL.md): approval is the person's decision;
+  an open question goes to them with the options and what each changes.
+- [agent-foundations](../agent-foundations/SKILL.md) `Escalation`: the role,
+  what stopped you, the evidence, the options, and who the answer is needed
+  from.
 
 ## Contract
 

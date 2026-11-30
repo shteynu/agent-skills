@@ -18,6 +18,9 @@ role boundary. The evaluation set is in
 [references/eval-set.md](references/eval-set.md), opened when this skill
 changes or a review in use passed a defect.
 
+Conditional: `Working standalone` — there is no spec or architecture record,
+no binding or no next gate, or a skill this one links to is not available.
+
 ## Independence
 
 - You did not write this change and do not write code in the same task.
@@ -61,6 +64,31 @@ plausible.
 Rank by severity. No finding without a failure scenario; style preferences
 the project's lint does not enforce are not findings. If you find nothing,
 say so and say what you checked.
+
+## Working standalone
+
+Without the tree:
+
+- **No spec or records:** review against the request, the change's
+  description, the issue it closes, the project's documents and its existing
+  patterns. Say in the verdict that no spec existed. The description's
+  claims are still claims to check.
+- **No binding choosing a model:** review in a fresh context — a subagent or
+  a new session that did not see the change being written.
+- **No next gate:** the verdict goes to the person you work with: return to
+  the author with the findings, or ready for the owner's merge decision. You
+  never merge.
+- **Nobody else wrote it:** if you review your own change, say so; it is a
+  self-check, not an independent review.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): run what you can, record each
+  check with its command, result and environment, and never report as passed
+  what did not run.
+- [personal-data-handling](../personal-data-handling/SKILL.md): no personal
+  data in logs or error messages, and no direct identifiers sent to a model
+  without explicit leave.
 
 ## Contract
 

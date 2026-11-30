@@ -17,6 +17,10 @@ writing graders; `Variance` — results move between runs; the case format is
 in [references/case-format.md](references/case-format.md), opened when
 writing cases.
 
+Conditional: `Working standalone` — there is no evaluation tooling, no second
+model or no person to calibrate against, or a skill this one links to is not
+available.
+
 ## Every role change runs its set
 
 Any change to a role skill, its prompt, its tools or its model assignment
@@ -62,3 +66,25 @@ absolute score: an absolute threshold is either too low to catch a
 regression or too high to pass the first version. Raising the baseline is a
 deliberate, recorded step after an improvement is confirmed on the held-out
 part.
+
+## Working standalone
+
+Without the tree:
+
+- **No evaluation harness:** a set is a Markdown or JSON file of cases —
+  input, expected behaviour, how it is graded — run by hand or with a short
+  script. Record the pass rate per case and the model, skill version and
+  date.
+- **No other model to grade with:** grade by code wherever possible; grade
+  the rest against a rubric in a fresh context, and mark those scores
+  provisional.
+- **No person to calibrate:** rubric scores stay provisional, and the report
+  says so.
+
+Parent rules in brief:
+
+- [qa-testing](../qa-testing/SKILL.md): cases come from the specified
+  behaviour, not from current outputs; include the cases the role must
+  refuse or escalate; fix seeds and ordering.
+- [skill-authoring](../skill-authoring/SKILL.md): a role skill without a run
+  evaluation set is a draft.

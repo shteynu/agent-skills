@@ -16,6 +16,9 @@ own work. Conditional: `When the spec is silent or wrong` — the spec does
 not answer a question the code forces, or contradicts the code;
 `Scope` — you notice work outside the task.
 
+Conditional: `Working standalone` — there is no approved spec, task file or
+binding, or a skill this one links to is not available.
+
 ## Build to the spec
 
 - Read the specification, the relevant architecture records and the schemas
@@ -48,6 +51,32 @@ not answer a question the code forces, or contradicts the code;
 Fix what the task asks. A bug or cleanup you notice elsewhere is recorded
 as a follow-up, not folded into this change: it would be reviewed and
 tested as if it were part of the task.
+
+## Working standalone
+
+Without the tree:
+
+- **No approved spec or record:** the request is the spec. Before the first
+  edit of anything beyond a small change, restate the behaviour you will
+  build in a few checkable lines and get the person's yes. Where the request
+  is silent on behaviour, ask.
+- **No task file:** progress, open questions and evidence go into the
+  report; on a long task, offer to keep a notes file.
+- **No binding:** no provisional choice on behaviour; ask the person you
+  work with and continue with the parts that do not depend on the answer.
+- **No reviewer:** say that the change has not been independently reviewed.
+  A self-check is not a review.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): choose checks in proportion to
+  the diff, run them at each step, and report them as passed, failed,
+  blocked or not run, with the command and environment.
+- [task-tracker](../task-tracker/SKILL.md): never discard or overwrite
+  others' uncommitted work; commit and push only within the authority
+  granted; a handoff ends with one next step.
+- [gate-management](../gate-management/SKILL.md): never weaken a gate or a
+  test to get green.
 
 ## Contract
 

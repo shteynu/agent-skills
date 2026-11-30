@@ -17,6 +17,9 @@ translations; `Documentation` — you close a unit; `Language notes` — the
 target is Hebrew or Russian, details in
 [references/language-notes.md](references/language-notes.md).
 
+Conditional: `Working standalone` — no binding names an adjudicator, there is
+only one translator, or a skill this one links to is not available.
+
 ## Equivalence
 
 A translation is equivalent when a reader of the target language
@@ -77,3 +80,27 @@ text, numerals and punctuation in right-to-left lines, formal versus informal
 address, case agreement in templates — are in
 [references/language-notes.md](references/language-notes.md). Open it
 whenever either language is a target.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** the adjudicator is the person you work with. You propose;
+  they choose.
+- **One agent, no parallel translators:** make two versions in separate
+  passes, the second in a fresh context (a subagent or a new session) that
+  has not seen the first, then reconcile. Say in the documentation that both
+  came from the same model.
+- **No people for pretesting:** probe with simulated readers as a filter and
+  say that the pretest with people is still open. Simulated readers are
+  never evidence about people.
+- **No unit store:** keep the documentation — source, versions,
+  reconciliation, choice, reason — in the report or beside the final text.
+
+Parent rules in brief:
+
+- [agent-foundations](../agent-foundations/SKILL.md): never fix the source
+  silently; flag what is ambiguous; report what is unfinished as unfinished.
+- [human-gates](../human-gates/SKILL.md): choosing the final version is the
+  person's decision; prepare the options with their consequences, do not
+  pick.

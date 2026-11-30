@@ -20,6 +20,9 @@ consuming project's concrete commands for the chosen rows, one subsection per
 row rather than the whole document; `Runtime scenarios` — the diff changes a
 user-visible flow.
 
+Conditional: `Working standalone` — the project declares no verification
+matrix, there is no task file, or no tracker skill is present.
+
 ## Purpose
 
 Choose the minimal set of checks that proves the changed behavior, then widen
@@ -126,3 +129,21 @@ its `Verification evidence` section — `Passed`, `Failed`, `Blocked or not
 run`, `Environment`, `Residual risk` — before handing over. Never record a
 check that did not run, and never copy ordinary task evidence into milestone
 or operational documents unless it changes project-wide or deployed state.
+
+## Working standalone
+
+Without the tree:
+
+- **No project matrix:** the `Selection matrix` floor applies, with the
+  commands found in the build manifests and CI. Say which commands you
+  inferred rather than read from project instructions.
+- **No task file:** the `Evidence format` block goes into the final report
+  only.
+- **No tracker skill:** the signal `Independent review recommended.` goes
+  into the report to the person you work with.
+
+Parent rules in brief:
+
+- [agent-foundations](../agent-foundations/SKILL.md): never record a check
+  that did not run; keep `passed`, `failed`, `blocked` and `not run` apart;
+  a claim of "done" or "passes" comes with its evidence.

@@ -49,6 +49,9 @@ Templates for the register, the brief and the report are in
 [references/report.md](references/report.md), opened when writing one of
 them. Client profiles are opened from `Client capabilities`.
 
+Conditional: `Working standalone` — there is no binding, no development
+factory, or a skill this one links to is not available.
+
 ## The manager's job
 
 The coordinating session decides what runs where. It does not take over a
@@ -373,3 +376,29 @@ route around.
    edit your own permission settings to unblock yourself.
 5. Continue with independent work. Commits accumulate locally until the
    block is lifted.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** the defaults stated above apply — the register at `<task
+  directory>/runs/<run-id>.md`, at most two writers at once, workers on the
+  manager's own model and effort recorded as `inherited`. Agree the run's
+  other limits with the owner before it starts.
+- **No development factory:** the manager plans the lines itself, one line
+  per piece of work that can be checked and merged on its own, and records
+  the plan in the register.
+- **No task files:** each brief carries the line's goal, branch and
+  done-when, and the worker's report stands in for the task file; the
+  register is kept all the same.
+
+Parent rules in brief:
+
+- [orchestration](../orchestration/SKILL.md): state lives in Git; a block
+  stops the line and is reported; multi-agent work only with the owner's
+  consent; parallel work only on separate branches.
+- [task-tracker](../task-tracker/SKILL.md): one branch and one task file per
+  line; never discard others' work; a handoff states how far its state is
+  visible.
+- [human-gates](../human-gates/SKILL.md): the owner's decisions stay the
+  owner's; relay their words, do not paraphrase them into a permission.

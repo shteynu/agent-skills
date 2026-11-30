@@ -11,15 +11,17 @@ metadata:
 
 Always in force: `Layers` — it decides where a new rule belongs before a word
 of it is written; `Universality rules` — the shared layer stays shared only if
-every edit respects them; `Checking a skill` — a skill is not done until the
-tree gate passes.
+every edit respects them; `Standalone use` — every skill must still work when
+it is the only one an agent has; `Checking a skill` — a skill is not done
+until the tree gate passes.
 
 Conditional: `Frontmatter` and `Dependencies` — creating a skill or changing
 what it builds on; `Reading map` — adding, renaming or removing a section;
 `Role contract` — the skill is the instructions for one agent role in a
 pipeline; `References` — a section has grown past what every task needs;
-`Done` — declaring a skill ready. The skeleton to start from is
-[references/template.md](references/template.md).
+`Done` — declaring a skill ready; `Working standalone` — you write a skill
+outside this collection, or without its gate script. The skeleton to start
+from is [references/template.md](references/template.md).
 
 ## Layers
 
@@ -60,7 +62,8 @@ metadata:
 - Declare a dependency only when the skill uses rules the parent owns. A
   dependency is a promise that the parent is read first, not a "see also".
 - Do not restate a parent's rule; link to it by relative path and name the
-  section, so there is one statement of each rule.
+  section, so there is one statement of each rule. The one exception is the
+  brief of a parent's rule in `Working standalone` (`Standalone use`).
 - The tree has no cycles. If two skills need each other, a third skill owns
   the shared part.
 - Domain and binding skills may depend on universal ones; a universal skill
@@ -119,6 +122,41 @@ An unlinked reference is a rule nobody can reach.
    that belongs in the binding. Write the mechanism and say which binding
    field supplies the value.
 
+## Standalone use
+
+The tree adds rigour; it is not a precondition. Every skill in layers `U`
+and `E` works when it is the only skill an agent has: opened alone by name,
+copied into a project without its parents, or used in a project that has no
+binding, no development factory, no coordinator, no task files and no
+decision log. A dependency means "read the parent first when you have it",
+never "useless without it".
+
+Each such skill carries a `## Working standalone` section, conditional in
+its reading map, with two parts:
+
+- **Without the tree.** For each artifact of the tree the skill relies on —
+  the binding, a task file, the decision queue or log, an approved spec or
+  record, schemas, the coordinator, the corpus, the run register — what
+  stands in for it when it does not exist. The usual stand-ins:
+  - no binding: the person the agent is working with owns every decision
+    the binding would assign; nothing is decided provisionally, the agent
+    asks; a value the binding would set takes the default the skill states,
+    reported as a default;
+  - no task file: progress, open questions and evidence go into the report
+    to that person;
+  - no decision queue or log: the question goes to the person in the
+    conversation, and the answer is quoted in their words in the report;
+  - no approved spec or record: the request as stated and the project's own
+    documents are the bar, and the report says so.
+- **Parent rules in brief.** For every skill in `depends-on`, and every
+  other linked skill whose rule this one applies, the least of that rule an
+  agent needs to act correctly, in a line or two. The brief is a fallback:
+  when the parent is available it is read, and where the two differ the
+  parent wins.
+
+State the stand-ins in the skill itself, not by reference: a reference is
+exactly what is missing when the skill stands alone.
+
 ## Checking a skill
 
 Run the tree gate from the repository root after any edit:
@@ -128,7 +166,8 @@ node --test scripts/*.test.mjs && node scripts/check-skill-tree.mjs
 ```
 
 It checks frontmatter, unique tree codes, that dependencies exist and form no
-cycle, that the reading map classifies every section, that relative links
+cycle, that the reading map classifies every section, that every `U` and `E`
+skill has a `Working standalone` section naming each of its dependencies, that relative links
 resolve, that no reference is orphaned, the forbidden vocabulary, and that
 the plugin manifest lists exactly the skill directories. It cannot judge
 whether a rule is right; that stays with review.
@@ -137,11 +176,35 @@ whether a rule is right; that stays with review.
 
 A skill is ready when:
 
-- it follows the template: reading map, dependencies, and for a role skill
-  the contract;
+- it follows the template: reading map, dependencies, `Working standalone`,
+  and for a role skill the contract;
 - long material sits in linked `references/`;
 - a role skill has an evaluation set that has been run, with its baseline
   recorded;
 - the tree gate passes;
 - the owner of its layer approved it. Until then it is a draft, and it says
   so rather than reading as settled.
+
+## Working standalone
+
+Without the tree:
+
+- **No gate script** (a skill written in another project, or a copy without
+  `scripts/`): check by hand what the gate checks — `name` equals the
+  directory, a `description` exists, every `##` section is named in the
+  reading map, every relative link resolves, every `references/` file is
+  linked from its skill, and `Working standalone` names each dependency.
+- **No layer owner:** the person you work with approves the skill; until
+  then the skill says it is a draft.
+- **No evaluation tooling:** a role skill stays a draft until a handful of
+  cases — the expected behaviour, including the cases it must refuse or
+  escalate — have been written and run by hand, with the results recorded.
+
+Parent rules in brief:
+
+- [agent-evals](../agent-evals/SKILL.md): any change to a role skill runs its
+  evaluation set; the gate is a drop from the recorded baseline, not an
+  absolute score.
+- [agent-foundations](../agent-foundations/SKILL.md) `Escalation`: state the
+  role, the unit of work, what stopped you, the evidence, the options with
+  their consequences, and who the answer is needed from.
