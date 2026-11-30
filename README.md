@@ -146,11 +146,25 @@ keeps `agent-skills:code-review` apart from a client's built-in
 
 Copy a skill directory into the project's skills directory. A copy is a fork
 that drifts silently, so record the source repository and commit next to the
-copy, and prefer Option A or B when the project tolerates them. Copy a
-skill's dependencies with it (`metadata.depends-on`); its relative links
-assume they sit beside it. Copied into `.claude/skills/`, `code-review` would
-share its name with Claude Code's built-in skill; rename the copy or use
-Option B.
+copy, and prefer Option A or B when the project tolerates them. Copying a
+skill's dependencies with it (`metadata.depends-on`) is recommended but not
+required: each skill works alone through its `Working standalone` section
+(see below), and its links to absent parents simply go unused. Copied into
+`.claude/skills/`, `code-review` would share its name with Claude Code's
+built-in skill; rename the copy or use Option B.
+
+### Using one skill on its own
+
+Every skill works without the rest of the tree: opened alone by name, copied
+without its parents, or used in a project with no binding, no development
+factory, no coordinator, no task files and no decision log. Each skill's
+`Working standalone` section says what stands in for each missing piece —
+by default the person you work with owns every decision a binding would
+assign, nothing is decided provisionally, and progress and evidence go into
+the report — and gives the parent rules it relies on in brief. So
+`code-review` can review a pull request in any repository, and
+`personal-data-handling` can guard a single script, without the factory
+around them. The tree adds rigour; it is not a precondition.
 
 ### Wire the routing
 
@@ -203,7 +217,10 @@ skills name document *roles*; the project maps roles to files.
   document names belong to the consuming project, which a skill reads through
   its declared profile — never hard-coded here.
 - Every skill declares `metadata.tree-code` and, when it builds on others,
-  `metadata.depends-on`. The full rules are in
+  `metadata.depends-on`.
+- Every skill works standalone: its `Working standalone` section names a
+  stand-in for each piece of the tree it relies on and briefs each parent
+  rule it applies. The full rules are in
   [skill-authoring](skill-authoring/SKILL.md).
 
 ## Checking the tree
@@ -214,10 +231,11 @@ node --test scripts/*.test.mjs && node scripts/check-skill-tree.mjs
 
 [`scripts/check-skill-tree.mjs`](scripts/check-skill-tree.mjs) checks
 frontmatter and unique tree codes, that dependencies exist and form no
-cycle, that every section is in the reading map, that relative links resolve
-and no reference is orphaned, that `U` and `E` skills carry no domain
-vocabulary, and that `.claude-plugin/plugin.json` lists exactly the skill
-directories. CI runs the same command.
+cycle, that every section is in the reading map, that every skill has a
+`Working standalone` section naming its dependencies, that relative links
+resolve and no reference is orphaned, that `U` and `E` skills carry no
+domain vocabulary, and that `.claude-plugin/plugin.json` lists exactly the
+skill directories. CI runs the same command.
 
 ## License
 

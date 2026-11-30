@@ -18,6 +18,9 @@ interface, with full types in [references/contract.md](references/contract.md);
 `Quality set` — you measure or gate search quality; `Swapping
 implementations` — the stub is being replaced.
 
+Conditional: `Working standalone` — there is no separate owner of the search,
+no corpus yet, or a skill this one links to is not available.
+
 ## Who builds what
 
 - The **project owner** implements the real search: storage, chunking,
@@ -92,3 +95,24 @@ tests, the normalization examples, the quality set, and `verify_quote` on
 every citation already recorded. A recorded citation that no longer verifies
 is a normalization defect in the new implementation, not a reason to rewrite
 the citation.
+
+## Working standalone
+
+Without the tree:
+
+- **No separate owner:** the person you work with decides who builds the
+  real search. Without their word, write only the stub, the contract tests
+  and the quality set.
+- **No corpus at all:** the contract is still the target of any stub you
+  write; an agent that must cite meanwhile cites by locator and verbatim
+  quote, as below.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): contract tests and quality-set
+  results are reported as passed, failed or not run, with the environment.
+- [evidence-citing](../evidence-citing/SKILL.md): a citation is a resolvable
+  locator plus a verbatim quote that code finds in it; no support means `not
+  found` with the queries run.
+- [agent-evals](../agent-evals/SKILL.md): the quality gate is a drop from
+  the recorded baseline, not an absolute threshold.

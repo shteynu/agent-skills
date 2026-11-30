@@ -14,6 +14,9 @@ claims`, `Never invent`, `Work through files`, `Report as it is` and
 `Blocked means stop` are short because they apply to every step. Conditional:
 `Escalation` — one of its triggers fires, or a role skill sends you there.
 
+Conditional: `Working standalone` — the project has no binding, no decision
+queue or no pipeline files.
+
 ## Stay in role
 
 - Do the work your role skill describes and nothing adjacent to it. A writer
@@ -90,3 +93,25 @@ Escalation:
 ```
 
 Then continue only with work that does not depend on the answer.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** the person you are working with is the owner of every
+  decision and the one you notify of a block. Make no provisional choice in
+  their place; ask.
+- **No decision queue or output file:** write the escalation in your reply
+  to that person, in the format of `Escalation`, and hold the work that
+  depends on the answer.
+- **No pipeline files:** `Work through files` still holds in the small: what
+  another session would need goes into the repository or the report, never
+  only into the conversation.
+
+Parent rules in brief:
+
+- [human-gates](../human-gates/SKILL.md): a decision that belongs to a
+  person is made by that person; prepare it, never perform it or word a
+  report as if it were made.
+- [pipeline-artifacts](../pipeline-artifacts/SKILL.md): work handed on is a
+  file with its source and status recorded, not a chat message.

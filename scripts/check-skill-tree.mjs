@@ -29,6 +29,12 @@ import { fileURLToPath } from 'node:url';
  *    phrased with them passes. Review still owns universality.
  * 6. `.claude-plugin/plugin.json` lists exactly the skill directories, so a
  *    new skill cannot be missing from the installed plugin.
+ * 7. Every skill in layers U and E has a `## Working standalone` section, and
+ *    that section names each skill in its `depends-on`. A skill must work
+ *    when it is the only one an agent has (no parents, no binding, no
+ *    factory); the section is where it says what stands in for each missing
+ *    piece. The check proves the section exists and mentions each parent by
+ *    name, not that the stand-ins or the briefs are adequate.
  *
  * It cannot tell whether a rule is right, whether two skills contradict each
  * other, or whether a dependency is necessary.
@@ -43,6 +49,7 @@ const NOT_SKILLS = new Set([
   'node_modules',
 ]);
 const READING_MAP_HEADING = 'How to read this skill';
+const STANDALONE_HEADING = 'Working standalone';
 const DOMAIN_EXAMPLE_MARKER = '<!-- domain-example -->';
 const TREE_CODE = /^[UEDP]\d+$/;
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
@@ -128,6 +135,18 @@ export function findUnmappedSections(source) {
     .filter((section) => section !== READING_MAP_HEADING)
     .filter((section) => !map.includes(section))
     .map((section) => `section \`${section}\` is not named in the reading map`);
+}
+
+export function findStandaloneProblems(source, deps) {
+  const body = stripFences(source);
+  const start = body.search(new RegExp(`^## ${STANDALONE_HEADING}\\s*$`, 'm'));
+  if (start === -1) return [`has no \`${STANDALONE_HEADING}\` section`];
+  const rest = body.slice(start + STANDALONE_HEADING.length + 3);
+  const end = rest.indexOf('\n## ');
+  const section = end === -1 ? rest : rest.slice(0, end);
+  return deps
+    .filter((dep) => !new RegExp(`(^|[^a-z-])${dep.replace(/-/g, '\\-')}([^a-z-]|$)`).test(section))
+    .map((dep) => `\`${STANDALONE_HEADING}\` does not name its dependency \`${dep}\``);
 }
 
 export function findRelativeLinks(source) {
@@ -224,6 +243,11 @@ export function checkTree(skillDirs, files, pluginSkills) {
     }
 
     const universal = code && /^[UE]/.test(code);
+    if (universal) {
+      for (const problem of findStandaloneProblems(source, readDependencies(fm))) {
+        errors.push(`${skillFile}: ${problem}; a skill must say how it works without the tree.`);
+      }
+    }
     const linked = new Set();
     for (const [file, contents] of Object.entries(files)) {
       if (!file.startsWith(`${dir}/`)) continue;
@@ -285,7 +309,8 @@ function readTree(dir, files) {
 function main() {
   const skillDirs = fs
     .readdirSync('.', { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !NOT_SKILLS.has(entry.name))
+    // Hidden directories are tool state (editor, plugin caches), never skills.
+    .filter((entry) => entry.isDirectory() && !NOT_SKILLS.has(entry.name) && !entry.name.startsWith('.'))
     .map((entry) => entry.name)
     .sort();
   const files = {};

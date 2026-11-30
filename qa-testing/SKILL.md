@@ -19,6 +19,9 @@ agent behavior rather than code is [agent-evals](../agent-evals/SKILL.md).
 The evaluation set is in [references/eval-set.md](references/eval-set.md),
 opened when this skill changes or a suite in use passed a defect.
 
+Conditional: `Working standalone` — there is no spec, the system is not an
+agent pipeline, or a skill this one links to is not available.
+
 ## Tests from the spec
 
 - Derive cases from the specification and records before reading the
@@ -62,6 +65,26 @@ A small end-to-end run answers "is it standing?" across the real wiring. It
 does not replace the rule-level tests above, and it never writes to a
 deployed environment without the authorization
 [verification](../verification/SKILL.md) `Preflight` requires.
+
+## Working standalone
+
+Without the tree:
+
+- **No spec:** derive cases from the request, the issue, the project's
+  documents and the documented behaviour of the public interface, before
+  reading the implementation. Where the intended behaviour is unknown, list
+  it as a question for the person you work with; do not freeze current
+  behaviour in a test.
+- **Not an agent pipeline:** skip `Pipeline properties`.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): never write to a deployed
+  environment without authorization; report each check as passed, failed,
+  blocked or not run.
+- [agent-evals](../agent-evals/SKILL.md): agent behaviour, unlike code, is
+  tested with cases of expected behaviour, graded by code first and compared
+  to a recorded baseline.
 
 ## Contract
 

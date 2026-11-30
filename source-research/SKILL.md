@@ -17,6 +17,9 @@ seen` — every source you record is judged by these three. Conditional:
 `Re-verification` — a field was first filled from a snippet or a secondary
 source.
 
+Conditional: `Working standalone` — there is no source registry or record
+schema, or a skill this one links to is not available.
+
 ## Primary first
 
 - The primary source is the document where the claim was first made: the
@@ -70,3 +73,19 @@ A field first filled from a snippet or a secondary source is provisional.
 Re-verify it against the primary page before it is used in a decision, and
 record the outcome either way. If the primary page disagrees, the primary
 page wins and the discrepancy is noted.
+
+## Working standalone
+
+Without the tree:
+
+- **No registry or record schema:** list the sources in your report with the
+  fields of `Recording a source`; that list is the record.
+- **No binding about paid access:** ask the person you work with before
+  using any paid or library access in their name.
+
+Parent rules in brief:
+
+- [evidence-citing](../evidence-citing/SKILL.md): a claim rests on a
+  verbatim quote copied from the opened source with its locator; `V` opened,
+  `C` reached only through a reference, `K` common knowledge not re-checked;
+  no support means `not found` with the queries run.

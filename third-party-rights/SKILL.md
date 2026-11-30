@@ -17,6 +17,9 @@ Always in force: `Not a legal opinion` — it bounds everything else here;
 content is being written next to existing protected content;
 `The question for a person` — use depends on terms you cannot settle.
 
+Conditional: `Working standalone` — no binding names who settles rights
+questions, or a skill this one links to is not available.
+
 ## Not a legal opinion
 
 This skill prepares a question; it does not answer it. The output is a
@@ -74,3 +77,21 @@ Rights question:
 
 A request to the rights holder is drafted for the person to send; an agent
 does not send it.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** the rights question goes to the person you work with. Say
+  plainly that you are not giving legal advice and that a lawyer may be
+  needed.
+- **No corpus to cite from:** quote the terms verbatim with the URL and the
+  date you opened them.
+
+Parent rules in brief:
+
+- [agent-foundations](../agent-foundations/SKILL.md): never invent terms or
+  a licence you did not see; a page you cannot open is a block, recorded as
+  one.
+- [evidence-citing](../evidence-citing/SKILL.md): terms are quoted verbatim
+  from the page you opened, with its locator.

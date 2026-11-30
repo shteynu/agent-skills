@@ -17,6 +17,10 @@ thresholds` — you report or display numbers about groups;
 run tests over data about people; `Logs and retention` — you add logging or
 storage.
 
+Conditional: `Working standalone` — no binding sets the minimum group size,
+the retention rule or the allowed purposes, or a skill this one links to is
+not available.
+
 ## Minimum
 
 - Collect and keep only what the stated purpose needs. A field with no
@@ -72,3 +76,21 @@ data. Real data in a test fixture is a defect.
 Do not log record-level data or free text. Log identifiers of units of work,
 not of people. Keep data only as long as the binding's retention rule
 allows, and make deletion actually remove it, including derived copies.
+
+## Working standalone
+
+Without the tree:
+
+- **No minimum group size:** use `k = 10`, report it as a default, and let
+  the person you work with set another value.
+- **No binding allowing an exception:** nothing listed in `What never goes
+  to a model` goes to a model, whatever the purpose.
+- **No retention rule:** keep data only for the task at hand, delete the
+  working copies at the end, say what you deleted, and ask before keeping
+  anything.
+
+Parent rules in brief:
+
+- [agent-foundations](../agent-foundations/SKILL.md): never invent data or
+  results; stop on a block; escalate a decision that is not yours, such as a
+  new use of the data.

@@ -15,6 +15,10 @@ are what keep a pipeline auditable. Conditional: `Retries and idempotency`
 and `Budget` — building or changing the coordinator; `Resuming` — a run was
 interrupted; `Autonomous runs` — a session drives the pipeline unattended.
 
+Conditional: `Working standalone` — there is no coordinator code, no budget
+in a binding, no task files or no decision queue, or a skill this one links
+to is not available.
+
 ## The coordinator is code
 
 - The order of roles, the allowed transitions and who may perform each are
@@ -76,3 +80,31 @@ opens, briefs, checks and replaces worker sessions is in
   or a task file.
 - **Close with a package.** At the end: the decision queue, what is
   verified, what is provisional, what is blocked and why.
+
+## Working standalone
+
+Without the tree:
+
+- **No coordinator code** (a session drives the steps itself): the rules
+  hold for that session. It does no role's work, validates each output
+  before the next step, records every failure with its cause, and never
+  substitutes a result.
+- **No budget from a binding:** before an unattended run, state the limits —
+  time, steps, model calls, money — to the person you work with and get
+  their yes. Stop at a limit and report.
+- **No decision queue:** dependent work waits; the closing package lists the
+  open decisions.
+- **No recorded consent:** no multi-agent fan-out; ask first.
+
+Parent rules in brief:
+
+- [pipeline-artifacts](../pipeline-artifacts/SKILL.md): every file is
+  validated against its declared shape at every step; a file that fails goes
+  back to its producer.
+- [human-gates](../human-gates/SKILL.md): an agent never performs a person's
+  decision; without a binding nothing is decided provisionally.
+- [task-tracker](../task-tracker/SKILL.md): the state lives in Git and a
+  task file per branch, so a new session continues from files, not from chat
+  history.
+- [session-management](../session-management/SKILL.md): one writer per
+  worktree; a worker's report is a claim to check.

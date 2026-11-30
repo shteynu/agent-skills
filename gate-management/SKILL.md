@@ -21,6 +21,9 @@ Which checks to run for a diff is decided by
 [verification](../verification/SKILL.md); this skill is about how a rule
 becomes checkable.
 
+Conditional: `Working standalone` — the project has no gate chain, no CI or
+no gate inventory, or a skill this one links to is not available.
+
 ## A red gate
 
 1. Read the comment at the top of the gate script. It states the rule, often
@@ -98,3 +101,19 @@ Keep a table of every gate: command, what it refuses, where the rule is
 stated. Where possible a gate checks the table against the commands, so a
 gate cannot exist without a row or a row without a gate. On any
 disagreement, the script's own comment wins over the table.
+
+## Working standalone
+
+Without the tree:
+
+- **No gate chain or CI:** document the gate's command in the project's
+  agent instructions or README, run it before handing over, and say that
+  nothing enforces it automatically yet.
+- **No inventory:** list the gates you know of in the report and propose the
+  table from `Inventory`.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): a chain that stops at the first
+  failure did not run the later steps; report them as not run, never as
+  passed.

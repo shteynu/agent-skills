@@ -20,12 +20,25 @@ metadata:
 Always in force: `<Section>` — <why it cannot be skipped>.
 
 Conditional: `<Section>` — <checkable condition that opens it>;
-`<Other section>` — <condition>. <Long material> is in
+`<Other section>` — <condition>; `Working standalone` — a skill this one
+links to is not available, or the project has no <binding, task file, ...>. <Long material> is in
 [references/<file>.md](references/<file>.md), opened when <condition>.
 
 ## <Section>
 
 <Rules. State each rule once; link to a parent skill instead of restating it.>
+
+## Working standalone
+
+Without the tree:
+
+- **No <binding | task file | decision log | spec | ...>:** <what stands in
+  for it, stated here rather than by reference>.
+
+Parent rules in brief:
+
+- [<parent-skill>](../<parent-skill>/SKILL.md) `<Section>`: <the least of the
+  rule needed to act, one or two lines; the parent wins where they differ>.
 
 ## Contract
 

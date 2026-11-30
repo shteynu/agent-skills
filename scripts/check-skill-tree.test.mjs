@@ -5,14 +5,21 @@ import {
   findCycle,
   findForbiddenWords,
   findRelativeLinks,
+  findStandaloneProblems,
   findUnmappedSections,
   parseFrontmatter,
   readDependencies,
 } from './check-skill-tree.mjs';
 
-function skill({ name, code, deps, sections = ['Rules'], map, extra = '' }) {
+function skill({ name, code, deps, sections = ['Rules'], map, extra = '', standalone = true }) {
   const meta = [`  tree-code: ${code}`, deps ? `  depends-on: ${deps}` : null].filter(Boolean).join('\n');
-  const readingMap = map ?? `Always in force: ${sections.map((s) => `\`${s}\``).join(', ')}.`;
+  const readingMap =
+    map ??
+    `Always in force: ${sections.map((s) => `\`${s}\``).join(', ')}.` +
+      (standalone ? ' Conditional: `Working standalone` — no tree.' : '');
+  const standaloneSection = standalone
+    ? ['## Working standalone', '', `Parent rules in brief: ${deps ?? 'none'}.`, '']
+    : [];
   return [
     '---',
     `name: ${name}`,
@@ -27,6 +34,7 @@ function skill({ name, code, deps, sections = ['Rules'], map, extra = '' }) {
     '',
     readingMap,
     '',
+    ...standaloneSection,
     ...sections.flatMap((s) => [`## ${s}`, '', 'Body.', '']),
     extra,
   ].join('\n');
@@ -83,7 +91,13 @@ test('missing dependency and cycles are caught', () => {
 });
 
 test('every section must be named in the reading map', () => {
-  const source = skill({ name: 'x', code: 'U1', sections: ['Rules', 'Hidden'], map: 'Always in force: `Rules`.' });
+  const source = skill({
+    name: 'x',
+    code: 'U1',
+    sections: ['Rules', 'Hidden'],
+    map: 'Always in force: `Rules`.',
+    standalone: false,
+  });
   assert.deepEqual(findUnmappedSections(source), ['section `Hidden` is not named in the reading map']);
   assert.deepEqual(findUnmappedSections('## Lonely\n'), ['has no `How to read this skill` section']);
 });
@@ -94,6 +108,7 @@ test('a section name wrapped across lines of the map still counts', () => {
     code: 'U1',
     sections: ['Evidence before claims'],
     map: 'Always in force: `Evidence before\nclaims` — why.',
+    standalone: false,
   });
   assert.deepEqual(findUnmappedSections(source), []);
 });
@@ -147,4 +162,31 @@ test('the plugin manifest must list exactly the skill directories', () => {
   const { errors } = checkTree(['alpha', 'beta'], tree([A, B]), ['./alpha', './ghost']);
   assert.ok(errors.some((e) => e.includes('skill `beta` is not listed')));
   assert.ok(errors.some((e) => e.includes('lists `ghost`')));
+});
+
+test('U and E skills must say how they work standalone and name each parent there', () => {
+  const missing = tree([{ ...A, standalone: false }]);
+  assert.ok(
+    checkTree(['alpha'], missing, null).errors.some((e) => e.includes('has no `Working standalone` section')),
+  );
+
+  const domain = tree([{ name: 'delta', code: 'D1', standalone: false }]);
+  assert.deepEqual(checkTree(['delta'], domain, null).errors, []);
+
+  const silent = '## Working standalone\n\nAsk the person.\n\n## Rules\n\nalpha is named here only.\n';
+  assert.deepEqual(findStandaloneProblems(silent, ['alpha']), [
+    '`Working standalone` does not name its dependency `alpha`',
+  ]);
+  assert.deepEqual(
+    findStandaloneProblems('## Working standalone\n\n- [alpha](../alpha/SKILL.md): brief.\n', ['alpha']),
+    [],
+  );
+  // A longer name that contains the dependency does not count as naming it.
+  assert.deepEqual(findStandaloneProblems('## Working standalone\n\nalpha-beta rules.\n', ['alpha']), [
+    '`Working standalone` does not name its dependency `alpha`',
+  ]);
+  // A heading inside a code fence is not the section.
+  assert.deepEqual(findStandaloneProblems('```\n## Working standalone\nalpha\n```\n', ['alpha']), [
+    'has no `Working standalone` section',
+  ]);
 });

@@ -15,6 +15,9 @@ used for, so it governs every other section. Conditional: `Describing a
 persona` — you define the persona set; `Running a probe` — you run personas
 against content; `Recording findings` — you write the report.
 
+Conditional: `Working standalone` — no domain pack lists the personas, or a
+skill this one links to is not available.
+
 ## Filter, not data
 
 Personas are a model imagining a user. They are useful for finding wording
@@ -65,3 +68,20 @@ For each piece of content, record:
 Send content with a misunderstanding back to its author with the findings;
 the prober does not rewrite it. The report is labeled as simulated
 throughout.
+
+## Working standalone
+
+Without the tree:
+
+- **No domain pack listing personas:** derive three to five from the
+  intended readers as the person you work with describes them, favouring the
+  readers most likely to misread. Show the set to that person before running
+  the probe.
+- **No separate model:** run each persona in a fresh context (a subagent or
+  a new session) that sees neither the author's notes nor other personas.
+
+Parent rules in brief:
+
+- [agent-foundations](../agent-foundations/SKILL.md): report as it is; label
+  simulated output as simulated everywhere; never present a persona's words
+  as a person's.

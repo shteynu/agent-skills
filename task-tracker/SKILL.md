@@ -22,6 +22,9 @@ handoff; `Parallel work` — several branches, worktrees or agents;
 `Escalation` — silent until one of its listed triggers fires, and the
 procedure lives in [references/escalation.md](references/escalation.md).
 
+Conditional: `Working standalone` — the project declares no profile, does not
+want task files in the repository, or no verification skill is present.
+
 ## Source priority
 
 When sources disagree, trust them in this order:
@@ -177,3 +180,20 @@ The policy stays silent until a trigger fires. When one does, open
 the output format and the task-file block. Never switch models automatically
 and never assert a model's availability, superiority or remaining usage
 without evidence from the client.
+
+## Working standalone
+
+Without the tree:
+
+- **No project profile:** the defaults in `Project profile` apply. Create a
+  task file only for a substantial task, never for a question or a lookup.
+- **Task files not wanted in the repository:** give the handoff in the
+  reply, in the shape of
+  [references/task-template.md](references/task-template.md), and state its
+  visibility: it exists only in this conversation.
+
+Parent rules in brief:
+
+- [verification](../verification/SKILL.md): choose checks in proportion to
+  the diff; record only checks that ran, as passed, failed, blocked or not
+  run, with the environment and the residual risk.

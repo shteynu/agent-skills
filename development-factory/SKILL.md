@@ -42,6 +42,9 @@ for the factory's own decisions is in
 [references/eval-set.md](references/eval-set.md), opened when this skill or
 the binding values it reads change.
 
+Conditional: `Working standalone` — there is no binding, a role skill is not
+available, or the client cannot open sessions.
+
 ## The factory's job
 
 The factory decides how a task is organised: how many workers, in which
@@ -300,6 +303,49 @@ The output is short:
 
 The retrospective proposes. It changes no skill and no binding value
 itself; those changes are lines of their own or decisions of the owner.
+
+## Working standalone
+
+Without the tree:
+
+- **No binding:** the defaults stated above apply — roles on the manager's
+  model and effort recorded as `inherited`, a gap signal after two repeats —
+  each recorded as a default. Parallel sessions start only with the owner's
+  consent given in this conversation.
+- **A role skill is not available:** the worker's brief carries that role's
+  rules from the briefs below.
+- **The client cannot open sessions:** the topology is this session or
+  subagents. Reviewer and QA still get a fresh context as subagents; say
+  what separation was lost.
+
+Parent rules in brief:
+
+- [session-management](../session-management/SKILL.md): a register of lines;
+  one writer per worktree; a worker's report is a claim to check.
+- [task-tracker](../task-tracker/SKILL.md): one branch and task file per
+  line; never discard others' work.
+- [product-spec](../product-spec/SKILL.md): numbered acceptance criteria,
+  each with its check; open questions instead of invented requirements.
+- [architecture-decisions](../architecture-decisions/SKILL.md): a record for
+  a boundary, schema or expensive decision, `proposed` until the owner
+  approves it.
+- [implementation](../implementation/SKILL.md): build to the spec in small
+  verified steps; stop and ask where it is silent; never accept your own
+  code.
+- [code-review](../code-review/SKILL.md): a fresh context, findings with a
+  failure scenario and severity, the change returned rather than fixed.
+- [qa-testing](../qa-testing/SKILL.md): tests from the spec before reading
+  the code, failure paths included.
+- [agent-evals](../agent-evals/SKILL.md): a role change runs its evaluation
+  set; the gate is a drop from the baseline.
+- [skill-authoring](../skill-authoring/SKILL.md): a new skill has a reading
+  map, its dependencies and `Working standalone`, and stays a draft until
+  evaluated and approved.
+- [orchestration](../orchestration/SKILL.md): failure is visible;
+  multi-agent work only with consent; parallel work only on separate
+  branches.
+- [human-gates](../human-gates/SKILL.md): a person's decision is prepared,
+  never made, by an agent.
 
 ## Contract
 
