@@ -84,7 +84,7 @@ purely engineering project needs only `U0`, `U1` and the `E` branch.
 | [session-management](session-management/SKILL.md) | The coordinating session as manager of worker sessions: the run register, client capabilities and fallbacks, when to open or keep a session, choosing a worker (context, isolation, model and effort from the binding) and briefing it, one writer per worktree, reports as claims, silent or crashed workers, continue/replace/stop, integrating lines, run limits and closing, replacing the manager, relaying the owner, permission blocks; templates for the register, brief and report; client profiles for the Claude desktop app and the Claude Code CLI. |
 | [product-spec](product-spec/SKILL.md) | The product role: a spec for others to build and test against, scope and non-goals, numbered acceptance criteria each with its check, open questions instead of invented requirements, approval and versions. |
 | [development-factory](development-factory/SKILL.md) | The manager of a development factory and entry point of the E layer: intake that sends small tasks straight back, lines of work, the chain of roles for each kind of line (product, architect, implementer, reviewer, QA, evals) and where each role runs, with a fresh context and on the model and effort the binding names, choosing the topology (this session, subagents, parallel sessions, chain of phases), staffing lines with skills, skill gaps (fix, extend, new, propose shared), the retrospective; the run plan, gap log and an evaluation set for its own decisions. |
-| [gate-management](gate-management/SKILL.md) | Red gates, what deserves a gate, the shape of a gate, wiring, generated artifacts, the inventory. |
+| [gate-management](gate-management/SKILL.md) | Red gates, what deserves a gate, the shape of a gate, proving a gate catches (deliberate violations, mutants), wiring into CI and edit or pre-commit hooks, generated artifacts, the inventory. |
 | [retrieval-corpus](retrieval-corpus/SKILL.md) | The RAG contract: who builds what, span-based fragment ids, `search` / `get` / `verify_quote` / `list_sources`, normalization, quality set. The owner implements the search. |
 
 Skills without an evaluation set are drafts by the tree's own rule. Of the
@@ -236,6 +236,25 @@ cycle, that every section is in the reading map, that every skill has a
 resolve and no reference is orphaned, that `U` and `E` skills carry no
 domain vocabulary, and that `.claude-plugin/plugin.json` lists exactly the
 skill directories. CI runs the same command.
+
+The gate runs at three points:
+
+- **After each edit**, for anyone working here in Claude Code: the
+  project hook in [`.claude/settings.json`](.claude/settings.json) runs the
+  same command after every `Edit` or `Write` and hands any violation back
+  to the agent at once. It reports and does not block, so a change that
+  spans several files can be red in its middle.
+- **In CI**, on every push to `main` and every pull request. This is the
+  authority; the hook only brings its answer earlier.
+- **Against itself**, in CI:
+  [`scripts/mutate-check-skill-tree.mjs`](scripts/mutate-check-skill-tree.mjs)
+  breaks the gate one rule at a time in a scratch copy and requires the
+  gate's test to go red for each. A surviving mutant is a rule the gate
+  could lose with everything still green.
+
+```bash
+node scripts/mutate-check-skill-tree.mjs
+```
 
 ## License
 

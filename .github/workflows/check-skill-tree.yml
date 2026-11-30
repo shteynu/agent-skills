@@ -14,3 +14,4 @@ jobs:
         with:
           node-version: 22
       - run: node --test scripts/*.test.mjs && node scripts/check-skill-tree.mjs
+      - run: node scripts/mutate-check-skill-tree.mjs

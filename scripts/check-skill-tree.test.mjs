@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   checkTree,
   findCycle,
@@ -11,7 +16,7 @@ import {
   readDependencies,
 } from './check-skill-tree.mjs';
 
-function skill({ name, code, deps, sections = ['Rules'], map, extra = '', standalone = true }) {
+function skill({ name, code, deps, sections = ['Rules'], map, extra = '', standalone = true, description = `Test skill ${name}.` }) {
   const meta = [`  tree-code: ${code}`, deps ? `  depends-on: ${deps}` : null].filter(Boolean).join('\n');
   const readingMap =
     map ??
@@ -23,7 +28,7 @@ function skill({ name, code, deps, sections = ['Rules'], map, extra = '', standa
   return [
     '---',
     `name: ${name}`,
-    `description: Test skill ${name}.`,
+    description === null ? null : `description: ${description}`,
     'metadata:',
     meta,
     '---',
@@ -37,7 +42,9 @@ function skill({ name, code, deps, sections = ['Rules'], map, extra = '', standa
     ...standaloneSection,
     ...sections.flatMap((s) => [`## ${s}`, '', 'Body.', '']),
     extra,
-  ].join('\n');
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
 }
 
 function tree(skills, extraFiles = {}) {
@@ -100,6 +107,12 @@ test('every section must be named in the reading map', () => {
   });
   assert.deepEqual(findUnmappedSections(source), ['section `Hidden` is not named in the reading map']);
   assert.deepEqual(findUnmappedSections('## Lonely\n'), ['has no `How to read this skill` section']);
+
+  const hidden = { name: 'gamma', code: 'D1', sections: ['Rules', 'Hidden'], map: 'Always in force: `Rules`.', standalone: false };
+  const { errors } = checkTree(['gamma'], tree([hidden]), null);
+  assert.deepEqual(errors, [
+    'gamma/SKILL.md: section `Hidden` is not named in the reading map; an unclassified section has no condition that opens it.',
+  ]);
 });
 
 test('a section name wrapped across lines of the map still counts', () => {
@@ -189,4 +202,37 @@ test('U and E skills must say how they work standalone and name each parent ther
   assert.deepEqual(findStandaloneProblems('```\n## Working standalone\nalpha\n```\n', ['alpha']), [
     'has no `Working standalone` section',
   ]);
+});
+
+test('a skill without a description is refused', () => {
+  const files = tree([A, { name: 'beta', code: 'U2', description: null }]);
+  const { errors } = checkTree(['alpha', 'beta'], files, null);
+  assert.ok(errors.some((e) => e.includes('beta/SKILL.md: no `description`')));
+  assert.equal(errors.length, 1);
+});
+
+// The chain and CI read only the exit code, so the entry point is tested as a
+// process: a broken tree must exit non-zero, a good one zero.
+test('the entry point exits non-zero on a broken tree and zero on a good one', () => {
+  const script = fileURLToPath(new URL('./check-skill-tree.mjs', import.meta.url));
+  const run = (files) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-tree-'));
+    try {
+      for (const [file, contents] of Object.entries(files)) {
+        fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+        fs.writeFileSync(path.join(root, file), contents);
+      }
+      return spawnSync(process.execPath, [script], { cwd: root, encoding: 'utf8' });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  };
+
+  const good = run(tree([A, B]));
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(good.stdout, /passed: 2 skills/);
+
+  const bad = run(tree([A, { name: 'beta', code: 'U2', deps: 'missing' }]));
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /depends on `missing`/);
 });
