@@ -172,6 +172,12 @@ resolve, that no reference is orphaned, the forbidden vocabulary, and that
 the plugin manifest lists exactly the skill directories. It cannot judge
 whether a rule is right; that stays with review.
 
+In this repository a Claude Code project hook runs the same command after
+every edit and returns any violation at once; CI runs it again and is the
+authority. A change to the gate script itself also runs
+`node scripts/mutate-check-skill-tree.mjs`, which must kill every mutant
+([gate-management](../gate-management/SKILL.md) `Proving a gate catches`).
+
 ## Done
 
 A skill is ready when:

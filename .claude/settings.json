@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 0; t=$(node --test --test-reporter=dot scripts/*.test.mjs 2>&1) || { printf 'Gate tests are red after this edit:\\n%s\\n' \"$t\" | tail -40 >&2; exit 2; }; g=$(node scripts/check-skill-tree.mjs 2>&1) || { printf 'Skill tree gate is red after this edit (the same check CI runs; see gate-management):\\n%s\\n' \"$g\" >&2; exit 2; }",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
