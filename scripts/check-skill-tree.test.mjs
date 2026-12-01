@@ -228,7 +228,7 @@ test('the entry point exits non-zero on a broken tree and zero on a good one', (
     }
   };
 
-  const good = run(tree([A, B]));
+  const good = run({ ...tree([A, B]), 'docs/agent-tasks/active/plan.md': '# Plan\n' });
   assert.equal(good.status, 0, good.stderr);
   assert.match(good.stdout, /passed: 2 skills/);
 

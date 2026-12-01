@@ -45,6 +45,7 @@ const NOT_SKILLS = new Set([
   '.github',
   '.claude-plugin',
   '.claude',
+  'docs',
   'scripts',
   'node_modules',
 ]);
