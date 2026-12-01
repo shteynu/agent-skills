@@ -74,10 +74,20 @@ In order; each step is its own line of work.
 5. **Draft lines.** Only `development-factory`, `product-spec` and
    `session-management` say they are drafts; the others are drafts by the
    same rule (`skill-authoring` `Done`) and should say so.
-6. **Second consumer** (universality check): an independent project uses the
+6. **Tree-gate checks** (carried over from initial setup): extend
+   `scripts/check-skill-tree.mjs` (plus tests and mutants) so the gate can
+   check that every role skill has an evaluation set and that referenced
+   schema contracts exist where applicable.
+7. **Second consumer** (universality check): an independent project uses the
    kit; what had to change in it is the list of universality defects.
-7. **Owner approval** of the U and E layers (`skill-authoring` `Done`):
+8. **Owner approval** of the U and E layers (`skill-authoring` `Done`):
    the owner's decision only.
+
+## Paused ideas (not in plan)
+
+- `docs/agent-tasks/paused/orchid-factory-ideas.md` — five additions from
+  the Orchid software-factory talk, paused by the owner on 2026-11-29; do
+  not start unless the owner unpauses them.
 
 ## Open
 
