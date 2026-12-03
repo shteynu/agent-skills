@@ -35,7 +35,8 @@ When sources disagree, trust them in this order:
 3. The active branch task file (see `Project profile`).
 4. The project's operational handoff document — cross-task deployed state,
    external blockers, approval gates.
-5. The project's durable architecture document(s) and ADRs.
+5. The project's durable architecture document(s), ADRs and local project
+   constitution invariants.
 6. The project's milestones document.
 7. Product docs and other prose.
 
@@ -55,6 +56,7 @@ project declares nothing:
 | Task template | The project's own template if it has one, else [references/task-template.md](references/task-template.md) |
 | Operational handoff | none — dormant unless declared |
 | Architecture document | none — dormant unless declared |
+| Project constitution | `docs/constitution.md` — dormant unless created or declared |
 | Milestones document | none — dormant unless declared |
 | Context command | none — reproduce the read-only Git checks in `Starting work` |
 

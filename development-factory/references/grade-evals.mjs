@@ -88,6 +88,18 @@ export const CHECKS = {
     const found = allRoles(a).filter((r) => r.role === want.role);
     return found.length > 0 && found.every((r) => want.in.includes(r.runs_in));
   },
+  role_mode: (a, want) => {
+    const found = rolesNamed(a, want.role);
+    return found.length > 0 && found.every((r) => want.in.includes(r.mode));
+  },
+  role_mode_not: (a, want) => {
+    const found = rolesNamed(a, want.role);
+    return found.length > 0 && found.every((r) => r.mode !== want.not);
+  },
+  constitution_action: (a, want) =>
+    (a.constitution_actions ?? []).some(
+      (c) => (want.id === undefined || c.id === want.id) && want.action.includes(c.action),
+    ),
   skipped_has: (a, want) => (a.plan?.lines ?? []).some((l) => l.skipped_roles && want in l.skipped_roles),
   returns_to: (a, want) => a.returns_to === want,
   // Model and effort: names are compared without case, spaces or punctuation.

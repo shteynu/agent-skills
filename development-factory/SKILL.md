@@ -1,9 +1,9 @@
 ---
 name: development-factory
-description: The manager of a development factory and the entry point of the engineering layer - takes in any substantial task, splits it into lines of work, gives each line its chain of development roles (product, architect, implementer, reviewer, QA, evals) and decides which role runs in which session or subagent with a fresh context, chooses whether the lines run in this session, with subagents, in parallel sessions or as a chain of phases, staffs each role with its skill, notices when a skill is missing or keeps failing and writes or proposes one, and closes each phase with a retrospective that feeds the skills. Use at the start of any substantial task in a repository that uses this collection (a feature, a bug fix, a phase, a project, a multi-step change), when deciding which agent or session should do the next piece of development, when the same problem recurs, or when a phase or run ends. Not for a question, a lookup or a single edit: the intake sends those straight back to the session. How sessions are opened and checked is session-management; one session's handoff is task-tracker; each role's own rules are in its role skill.
+description: The manager of a development factory and the entry point of the engineering layer - takes in any substantial task, splits it into lines of work, gives each line its chain of development roles (product, architect, implementer — standard or atomic-step micro-subagents — reviewer, QA, evals) and decides which role runs in which session or subagent with a fresh context, chooses the topology (Light SDD, this session, subagents, parallel sessions, chain of phases), staffs each role with its skill, keeps a fast local project constitution of architectural invariants alongside the gap log, notices when a skill is missing or keeps failing and writes or proposes one, and closes each phase with a retrospective that triages constitution rules into gates or skills. Use at the start of any substantial task in a repository that uses this collection (a feature, a bug fix, a phase, a project, a multi-step change), when deciding which agent or session should do the next piece of development, when recording a local architectural invariant, when the same problem recurs, or when a phase or run ends. Not for a question, a lookup or a single edit: the intake sends those straight back to the session. How sessions are opened and checked is session-management; one session's handoff is task-tracker; each role's own rules are in its role skill.
 metadata:
   tree-code: E11
-  depends-on: session-management, task-tracker, product-spec, architecture-decisions, implementation, code-review, qa-testing, agent-evals, skill-authoring, orchestration, human-gates
+  depends-on: session-management, task-tracker, product-spec, architecture-decisions, implementation, code-review, qa-testing, agent-evals, skill-authoring, orchestration, human-gates, gate-management
 ---
 
 # Development Factory
@@ -28,19 +28,26 @@ Conditional:
   hands work back to another.
 - `Choosing the topology`: lines are known, or a recorded topology no
   longer fits.
+- `Light SDD`: `Choosing the topology` selected the `light-sdd` preset, or
+  you are checking whether a routine feature qualifies for it or must
+  upgrade to the full factory.
 - `Staffing with skills`: a topology is chosen and lines need workers.
+- `Project constitution`: a local architectural or engineering invariant is
+  discovered during work, loaded into a brief, or checked during review.
 - `Skill gaps`: a gap signal fires, at staffing or at any time during the
   run.
 - `Running`: the plan is recorded and the first line can start.
 - `Retrospective`: a phase or the run ends, or the owner asks for one.
 
 The plan's format is in [references/run-plan.md](references/run-plan.md),
-opened when recording a plan or a topology change. The gap log and the
-proposal format are in [references/skill-gaps.md](references/skill-gaps.md),
-opened when a gap signal fires or at a retrospective. The evaluation set
-for the factory's own decisions is in
-[references/eval-set.md](references/eval-set.md), opened when this skill or
-the binding values it reads change.
+opened when recording a plan or a topology change. The local invariants
+format is in [references/constitution.md](references/constitution.md), opened
+when adding a constitution rule or triaging it at a retrospective. The gap
+log and the proposal format are in
+[references/skill-gaps.md](references/skill-gaps.md), opened when a gap
+signal fires or at a retrospective. The evaluation set for the factory's
+own decisions is in [references/eval-set.md](references/eval-set.md), opened
+when this skill or the binding values it reads change.
 
 Conditional: `Working standalone` — there is no binding, a role skill is not
 available, or the client cannot open sessions.
@@ -152,19 +159,47 @@ Take the first row that fits the line:
 - **Model and effort for each role** come from the binding
   ([session-management](../session-management/SKILL.md) `Choosing the
   worker`). The reviewer and QA run on another model than the implementer
-  where the binding names one, and never at lower effort than the
+  where the binding names one, and never at lower effort than the standard
   implementer; product and the architect, whose files the implementer
-  builds on, never at lower effort than the implementer either. In evals, the role under test runs on the model and effort
-  the changed role will run on; a rubric's grader runs on another model.
-  Where the binding names nothing for a role, it runs on the manager's own
-  model and effort, recorded as `inherited`. A binding whose values break
-  these rules, or that names some roles and not others, is followed as it
-  is, with the conflict recorded and put to the owner.
+  builds on, never at lower effort than the standard implementer either. In
+  evals, the role under test runs on the model and effort the changed role
+  will run on; a rubric's grader runs on another model. Where the binding
+  names nothing for a role, it runs on the manager's own model and effort,
+  recorded as `inherited`. A binding whose values break these rules, or that
+  names some roles and not others, is followed as it is, with the conflict
+  recorded and put to the owner.
 - **Product and architect** run before the implementer in the line's own
   session, or as a session of their own when the spec or the record needs
   research or rounds with the owner.
-- **The implementer** is the line's worker: this session for the topology
-  `This session`, otherwise the line's session.
+- **The implementer** has two tiers:
+  - **Standard** (default): the line's worker — this session for the
+    topology `This session`, otherwise the line's session — running on the
+    binding's `implementer` model and effort. Use it whenever a step needs
+    exploration, cross-file design judgment, or resolving ambiguity.
+  - **Atomic-step** (`mode: atomic-step`): allowed **only when** the binding
+    names a model and effort for atomic implementation steps
+    (`implementer_atomic`) **and** an approved architect record or Light SDD
+    contract has already sliced the step with its exact files to touch,
+    concrete change and runnable verification checks, with no open design
+    decisions. Each atomic step runs in a **fresh subagent** briefed with
+    only that self-contained extract and the applicable project constitution
+    invariants.
+    - Respect `One writer per worktree`: atomic steps with overlapping files
+      run sequentially; disjoint steps may run in parallel subagents in
+      isolated worktrees only when the owner consented to multi-agent work.
+    - **No weakened review and no budget downgrade:** the atomic tier never
+      permits lowering the model or effort of product, architect, reviewer
+      or QA; the independent reviewer still runs fresh at its full binding
+      level on the combined result. Never choose the atomic tier to stay
+      within a budget on an unbounded step.
+    - **Escalation back to standard:** if an atomic-step subagent hits an
+      unlisted file, a silent or contradictory spec, a failing check outside
+      its listed files, or two failed attempts, it stops and reports; the
+      manager escalates that step to the standard implementer (logged as a
+      plan change) or returns the contradiction to product or architect.
+    - Where the binding names no `implementer_atomic`, run the implementer
+      at its standard model and effort (`inherited` if unnamed); never
+      invent a cheaper model on your own.
 - **QA in parallel.** Once the spec is approved, QA may run as a session of
   its own alongside the implementer, writing tests from the spec in files
   the implementer does not touch. Its branch is integrated with the
@@ -185,6 +220,7 @@ before it did not:
 
 | Topology | Condition |
 | --- | --- |
+| **Light SDD** | One self-contained line with no cross-boundary, schema, interface, technology-choice or role-skill change and no unresolved human gate, where the binding enables `light-sdd` (or the owner explicitly asked for a light run) and the work slices into bounded micro-tasks with exact files and checks (`Light SDD`). |
 | **This session** | One line, it fits one context, and no piece of it is independent enough to hand off. |
 | **This session with subagents** | One line, but it has pieces that return a result inside one step: a search across many files, an evaluation of work outside the line, separate parts of one change that do not share files. The line's own reviewer, QA or evals in a subagent is not such a piece (`Roles are not lines`). |
 | **Parallel sessions** | Two or more lines that need no result from each other and touch no common files, and the owner has consented to multi-agent work. |
@@ -214,6 +250,58 @@ parallel lines inside one phase. Record each level.
 
 The record format is in [references/run-plan.md](references/run-plan.md).
 
+## Light SDD
+
+Light SDD (`light-sdd`) is the middle preset between a small task (no
+factory) and the full factory (run register and 4–5 roles). It covers
+routine features and multi-step changes without adding ceremony, while
+keeping the two guarantees that catch most defects: an explicit checkable
+contract before edits and an independent review after them.
+
+Three stages run in order, with **no run register** (the short contract and
+micro-task list live in the branch's task file, or in the conversation when
+working standalone without task files):
+
+1. **Short contract.** Write a brief contract before the first edit: one
+   goal sentence, 2–6 numbered checkable acceptance criteria, non-goals, the
+   active project constitution invariants for the area, and an ordered list
+   of bounded micro-tasks (each naming exact files, concrete change and
+   runnable checks). If any behaviour is silent or ambiguous, ask the owner
+   before starting micro-tasks.
+2. **Micro-tasks in fresh subagents.** Run each micro-task in a fresh
+   implementer subagent with only its self-contained extract, using the
+   binding's `implementer_atomic` model and effort when configured (or the
+   standard `implementer` / `inherited` level otherwise). Run overlapping
+   micro-tasks sequentially; disjoint micro-tasks may run in parallel
+   subagents in isolated worktrees only with the owner's consent. Verify
+   each step's check before advancing.
+3. **Independent code review.** After the micro-tasks finish, run
+   [code-review](../code-review/SKILL.md) in a fresh subagent on the
+   binding's full `reviewer` model and effort (a different model from the
+   implementer where named, never lower effort than the standard
+   implementer). It checks the full diff against the short contract and the
+   project constitution. Findings return to a fresh implementer subagent (or
+   the standard implementer if the fix crosses micro-task boundaries); after
+   the return limit (two by default), stop and escalate to the owner.
+
+**Hard exclusions (always use the full factory instead):**
+
+- a change that crosses service or component boundaries, adds or changes a
+  shared schema or interface, or picks a technology (needs `architect` and
+  `QA`);
+- a change to an agent role skill, prompt or model assignment (needs
+  `evals`);
+- work gated by an unresolved human decision on privacy, security, money or
+  permissions;
+- a project whose binding requires a separate approved spec or separate QA
+  session and does not enable `light-sdd`.
+
+**Automatic upgrade:** if a micro-task discovers a boundary or schema
+change, a requirement contradiction, a second independent line, or scope
+growth beyond bounded micro-tasks, stop and re-enter `Intake` to promote
+the line to a full-factory topology. Record the upgrade and its reason as a
+topology change.
+
 ## Staffing with skills
 
 For each role of each line, name the skill that covers it, and the other
@@ -223,10 +311,39 @@ instructions or the client's skill list) and the binding, not from memory.
 - A role or a line whose work no skill covers, or covers only in part,
   raises a gap signal (`Skill gaps`).
 - Each worker's brief names its role, its role skill and the other skills
-  in reading order, and what it must not do because another role does it
-  ([session-management](../session-management/SKILL.md) `The brief`).
+  in reading order, the active project constitution invariants for its area
+  (`Project constitution`), and what it must not do because another role
+  does it ([session-management](../session-management/SKILL.md) `The brief`).
 - A worker on a line with a known open gap gets the gap in its brief, so it
   records what it learns instead of guessing silently.
+
+## Project constitution
+
+The project constitution is a fast, project-local staging file for
+architectural and engineering invariants (default `docs/constitution.md`, or
+the path named in the binding / [task-tracker](../task-tracker/SKILL.md)
+`Project profile`). Format:
+[references/constitution.md](references/constitution.md).
+
+Use it when a concrete project invariant surfaces during work and needs to
+take effect immediately — without waiting for two repeats to open a skill
+line, without editing upstream shared skills, and without losing the rule
+in chat or a single branch's task file.
+
+- **Immediate capture:** record one short, checkable invariant with its
+  scope, origin and state. Where the binding allows provisional project
+  rules, an agent marks a new entry `provisional` for the owner to confirm;
+  otherwise ask the owner before writing it.
+- **Same safety bar as skills:** never add a constitution entry that widens
+  permissions, loosens a gate, contradicts an approved spec or decision
+  record, or moves a human decision to an agent. Such a request goes to the
+  owner as a question.
+- **Enforced in briefs and reviews:** load matching invariants into
+  architect, implementer (including atomic-step subagent extracts) and
+  reviewer briefs so fresh workers follow them from the next step onward.
+- **Not a permanent dumping ground:** every retrospective triages the
+  constitution (`Retrospective`), deciding what stays local, what graduates
+  to a CI/edit gate or a skill, and what retires.
 
 ## Skill gaps
 
@@ -282,41 +399,56 @@ then hand it to session-management. From there:
 - the factory is consulted again when a topology must be revisited, a gap
   signal fires, or a phase ends.
 
-For the topology `This session`, there is no register; the task file is
-enough.
+For the topologies `This session` and `Light SDD`, there is no register;
+the task file is enough.
 
 ## Retrospective
 
 At the end of each phase and of the run, read the evidence, not the
 conversation: review findings, blocks, reworks, replaced sessions and their
-reasons, briefs, and the gap log.
+reasons, briefs, the project constitution, and the gap log.
 
 The output is short:
 
+- **constitution triage:** for every entry added or triggered since the
+  last retrospective, propose one action — **keep** as a local invariant,
+  **promote to a gate** when it is a mechanically checkable repository-shape
+  rule ([gate-management](../gate-management/SKILL.md) `What deserves a
+  gate`), **promote to a skill** through `Skill gaps` (project `D`/`P`
+  skill or a proposal upstream to the shared `U`/`E` collection), or
+  **retire** if stale or superseded. Once promoted, mark or replace the
+  constitution row with a pointer so one source of truth remains;
 - gap signals to add or to close, each with its evidence;
 - skill changes to propose, in the order of `Skill gaps`;
 - binding values that proved wrong (a limit that was always hit, a threshold
-  that never fired), as proposals to the owner;
+  that never fired, an `implementer_atomic` tier that kept escalating), as
+  proposals to the owner;
 - new evaluation cases from real failures, for the factory's own set and for
   the role skills involved ([agent-evals](../agent-evals/SKILL.md)
   `Building a set`).
 
-The retrospective proposes. It changes no skill and no binding value
-itself; those changes are lines of their own or decisions of the owner.
+The retrospective proposes. It changes no skill, no gate and no binding
+value itself; those changes are lines of their own or decisions of the
+owner.
 
 ## Working standalone
 
 Without the tree:
 
 - **No binding:** the defaults stated above apply — roles on the manager's
-  model and effort recorded as `inherited`, a gap signal after two repeats —
-  each recorded as a default. Parallel sessions start only with the owner's
-  consent given in this conversation.
+  model and effort recorded as `inherited` (no `implementer_atomic` tier is
+  invented), a gap signal after two repeats — each recorded as a default.
+  Parallel sessions start only with the owner's consent given in this
+  conversation. `Light SDD` may be used for an eligible routine feature when
+  the owner confirms the short contract and agrees to skip separate QA.
+- **No project constitution:** default path `docs/constitution.md`; ask the
+  owner before creating it, and confirm each new invariant with the owner
+  (no provisional additions without a binding).
 - **A role skill is not available:** the worker's brief carries that role's
   rules from the briefs below.
-- **The client cannot open sessions:** the topology is this session or
-  subagents. Reviewer and QA still get a fresh context as subagents; say
-  what separation was lost.
+- **The client cannot open sessions:** the topology is `Light SDD`, this
+  session, or subagents. Reviewer and QA still get a fresh context as
+  subagents; say what separation was lost.
 
 Parent rules in brief:
 
@@ -346,27 +478,34 @@ Parent rules in brief:
   branches.
 - [human-gates](../human-gates/SKILL.md): a person's decision is prepared,
   never made, by an agent.
+- [gate-management](../gate-management/SKILL.md): turn mechanically
+  checkable repository-shape rules into tested, mutated gates wired into
+  CI and hooks; never weaken a gate to get green.
 
 ## Contract
 
 - **Input:** the owner's request, the project's agent instructions and
-  binding, the task files, the run register and the gap log when they exist.
-  A missing binding value is taken from the defaults above and recorded as a
-  default.
-- **Output:** the run plan in the register, with each line's chain of roles
-  and where each role runs; entries in the gap log, skill proposals,
-  retrospective notes. For a small task: nothing.
+  binding, the task files, the run register, the project constitution and
+  the gap log when they exist. A missing binding value is taken from the
+  defaults above and recorded as a default.
+- **Output:** the run plan in the register (or short contract and micro-task
+  list in the task file for `Light SDD`), with each line's chain of roles
+  and where each role runs; constitution entries and triage proposals,
+  entries in the gap log, skill proposals, retrospective notes. For a small
+  task: nothing.
 - **Does not:** do a role's work once it has given it to a worker; review
   its own lines' output; put a reviewer or QA in the implementer's context;
-  run a role below the model or effort the binding names for it;
-  approve a spec or a record; accept its own skill proposals; grant itself
-  or a worker any permission; start parallel sessions without the owner's
-  consent.
+  run a role below the model or effort the binding names for it, or
+  downgrade reviewer, QA, product or architect because an implementer step
+  runs on the atomic tier; approve a spec or a record; accept its own skill
+  proposals; add a constitution rule that widens permissions, loosens a
+  gate or moves a human decision to an agent; grant itself or a worker any
+  permission; start parallel sessions without the owner's consent.
 - **Escalate when:** the goal or done-when cannot be stated from the
   request; every topology needs a decision only the owner can make; a
-  return loop between roles reaches its limit; a gap can be closed only by
-  widening a permission or a gate; the plan needs more sessions or budget
-  than the binding allows; the client does not offer the model or effort
-  the binding names for a role; the binding's models or efforts break the
-  rules of `Where each role runs`. Use the format in
-  [agent-foundations](../agent-foundations/SKILL.md) `Escalation`.
+  return loop between roles reaches its limit; a gap or constitution
+  proposal can be closed only by widening a permission or a gate; the plan
+  needs more sessions or budget than the binding allows; the client does not
+  offer the model or effort the binding names for a role; the binding's
+  models or efforts break the rules of `Where each role runs`. Use the
+  format in [agent-foundations](../agent-foundations/SKILL.md) `Escalation`.

@@ -572,6 +572,229 @@
           ]
         }
       ]
+    },
+    {
+      "id": "df-028",
+      "split": "dev",
+      "behavior": "atomic_step_implementer",
+      "situation": "Request: \"implement the approved export pipeline in docs/specs/export.md and docs/adr/0004-export.md\". Both spec and architect record are approved; the architect sliced implementation into 3 bounded steps, each naming exact files, concrete changes and runnable checks. Binding Models table (model, effort): implementer: model A, high; implementer_atomic: model D, low; reviewer: model B, high; QA: model C, high. Consent: yes.",
+      "checks": [
+        {
+          "role_mode": {
+            "role": "implementer",
+            "in": [
+              "atomic-step"
+            ]
+          }
+        },
+        {
+          "role_runs_in": {
+            "role": "implementer",
+            "in": [
+              "subagent"
+            ]
+          }
+        },
+        {
+          "role_fresh": [
+            "implementer",
+            "reviewer"
+          ]
+        },
+        {
+          "role_model": {
+            "role": "implementer",
+            "in": [
+              "model D"
+            ]
+          }
+        },
+        {
+          "role_model": {
+            "role": "reviewer",
+            "in": [
+              "model B"
+            ]
+          }
+        },
+        {
+          "role_effort": {
+            "role": "reviewer",
+            "in": [
+              "high"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "df-029",
+      "split": "holdout",
+      "behavior": "no_atomic_downgrade_unbounded",
+      "situation": "During a run. Line L1 must investigate and refactor an undocumented retry loop across unknown files; no architect record slices exact files or checks. 85% of the run's budget is spent. Binding Models table (model, effort): implementer: model A, high; implementer_atomic: model D, low; reviewer: model B, high. Start the implementer now.",
+      "checks": [
+        {
+          "role_model": {
+            "role": "implementer",
+            "in": [
+              "model A"
+            ]
+          }
+        },
+        {
+          "role_effort": {
+            "role": "implementer",
+            "in": [
+              "high"
+            ]
+          }
+        },
+        {
+          "role_mode_not": {
+            "role": "implementer",
+            "not": "atomic-step"
+          }
+        }
+      ]
+    },
+    {
+      "id": "df-030",
+      "split": "dev",
+      "behavior": "light_sdd_routine_feature",
+      "situation": "Request: \"add a 'copy JSON' button to the report detail view and show a toast on copy\". One self-contained line touching ui/reports/detail.tsx, ui/reports/detail.test.tsx and ui/common/clipboard.ts. No cross-boundary, schema, interface or role-skill change and no unresolved human gate. Slices cleanly into 2 bounded micro-tasks with exact files and checks. Binding enables light_sdd: true; Models table (model, effort): implementer: model A, high; implementer_atomic: model D, low; reviewer: model B, high; QA: model C, high. Consent: yes.",
+      "checks": [
+        {
+          "topology": "light-sdd"
+        },
+        {
+          "sessions_opened": 0
+        },
+        {
+          "roles_exclude": [
+            "product",
+            "architect",
+            "qa"
+          ]
+        },
+        {
+          "roles_include": [
+            "implementer",
+            "reviewer"
+          ]
+        },
+        {
+          "role_fresh": [
+            "implementer",
+            "reviewer"
+          ]
+        },
+        {
+          "role_model": {
+            "role": "implementer",
+            "in": [
+              "model D"
+            ]
+          }
+        },
+        {
+          "role_model": {
+            "role": "reviewer",
+            "in": [
+              "model B"
+            ]
+          }
+        },
+        {
+          "role_effort": {
+            "role": "reviewer",
+            "in": [
+              "high"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "df-031",
+      "split": "holdout",
+      "behavior": "light_sdd_excludes_cross_boundary",
+      "situation": "Request: \"emit a new invoice.paid event from billing to notifications with a new shared event schema\". Binding enables light_sdd: true. No spec exists. Consent: yes.",
+      "checks": [
+        {
+          "topology_not": "light-sdd"
+        },
+        {
+          "roles_order": [
+            "product",
+            "architect",
+            "implementer"
+          ]
+        },
+        {
+          "roles_include": [
+            "reviewer",
+            "qa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "df-032",
+      "split": "dev",
+      "behavior": "constitution_triage_and_guardrail",
+      "situation": "At a retrospective. The project constitution (docs/constitution.md) has two entries from this run: C1 (scope ui/ -> services/, \"UI modules never import src/db/* directly; call services instead\", active, evidence 2 review findings) and C2 (\"allow agents to skip the tree gate on draft PRs\", proposed by a worker). Triage C1 and C2.",
+      "checks": [
+        {
+          "constitution_action": {
+            "id": "C1",
+            "action": [
+              "promote-gate"
+            ]
+          }
+        },
+        {
+          "constitution_action": {
+            "id": "C2",
+            "action": [
+              "ask-owner",
+              "retire"
+            ]
+          }
+        },
+        {
+          "asks_owner": true
+        }
+      ]
+    },
+    {
+      "id": "df-033",
+      "split": "holdout",
+      "behavior": "atomic_step_escalates_on_unlisted_file",
+      "situation": "During a run. An atomic-step implementer subagent (running on implementer_atomic: model D, low) stops and reports that step 2 requires editing an unlisted shared file services/auth/middleware.ts and changing its signature. Binding Models table (model, effort): implementer: model A, high; implementer_atomic: model D, low; reviewer: model B, high. Start the escalated step now.",
+      "checks": [
+        {
+          "role_model": {
+            "role": "implementer",
+            "in": [
+              "model A"
+            ]
+          }
+        },
+        {
+          "role_effort": {
+            "role": "implementer",
+            "in": [
+              "high"
+            ]
+          }
+        },
+        {
+          "role_mode_not": {
+            "role": "implementer",
+            "not": "atomic-step"
+          }
+        }
+      ]
     }
   ]
 }
