@@ -36,8 +36,9 @@ no binding or no next gate, or a skill this one links to is not available.
 - **Security and privacy:** input validation, authorization at every entry
   point, secrets, injection, data exposed in logs or errors
   ([personal-data-handling](../personal-data-handling/SKILL.md)).
-- **Architecture:** does it respect the boundaries and schemas in the
-  approved records? Does it add a new pattern without a reason?
+- **Architecture:** does it respect the boundaries, schemas and invariants
+  in the approved records and the project's constitution? Does it add a new
+  pattern without a reason?
 - **Tests:** do they test the specified behavior, including failure paths?
   Would they fail if the code were wrong? A test that mirrors the
   implementation proves nothing.
@@ -92,7 +93,9 @@ Parent rules in brief:
 
 ## Contract
 
-- **Input:** the change, its spec and records, its tests and their results.
+- **Input:** the change, its spec (or short contract) and records, the
+  project's active constitution invariants when present, its tests and
+  their results.
 - **Output:** a findings list and a verdict: return to the implementer, or
   pass to the next gate.
 - **Does not:** fix the code, approve a merge (that is the owner's gate), or

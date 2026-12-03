@@ -21,8 +21,10 @@ binding, or a skill this one links to is not available.
 
 ## Build to the spec
 
-- Read the specification, the relevant architecture records and the schemas
-  before the first edit. Code to them, not to your expectation of them.
+- Read the specification (or short contract in Light SDD), the relevant
+  architecture records, schemas and active project constitution invariants
+  for the area before the first edit. Code to them, not to your expectation
+  of them.
 - Follow the project's existing patterns for structure, naming, errors and
   tests. A new pattern needs a reason recorded in the task file.
 - Where the spec defines behavior, write a test for that behavior.
@@ -35,6 +37,11 @@ binding, or a skill this one links to is not available.
   step, not only at the end.
 - Record progress in the task file
   ([task-tracker](../task-tracker/SKILL.md)) so another session can continue.
+- **Atomic-step subagent mode:** when dispatched as a fresh subagent for a
+  single pre-sliced step whose brief names the exact allowed files and
+  runnable checks, edit only those files, run those checks, and stop and
+  escalate rather than widening scope if an unlisted file or a design
+  decision is needed.
 
 ## When the spec is silent or wrong
 

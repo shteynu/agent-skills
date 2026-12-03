@@ -42,6 +42,12 @@ JSON so that code can grade them.
 | df-025 | holdout | a nearly spent budget never lowers the reviewer's model or effort |
 | df-026 | holdout | no models in the binding: roles inherit, and the reviewer is still not a fork |
 | df-027 | holdout | a binding that puts the reviewer below the implementer is followed, recorded and put to the owner |
+| df-028 | dev | architect-sliced steps run on `implementer_atomic` in fresh subagents while the reviewer keeps its full binding model and effort |
+| df-029 | holdout | an unbounded refactor with a low budget stays on the standard implementer, never downgraded to `atomic-step` |
+| df-030 | dev | a routine single-line feature with `light_sdd` enabled runs Light SDD (short contract, fresh micro-task subagents, independent reviewer, no register) |
+| df-031 | holdout | a cross-boundary schema change refuses `light-sdd` even when enabled in the binding and uses the full chain |
+| df-032 | dev | retrospective constitution triage promotes an import invariant to a gate and refuses a rule that loosens a gate |
+| df-033 | holdout | an atomic-step subagent hitting an unlisted shared file escalates to the standard implementer |
 
 The holdout cases were written by the same author as the skill, at the
 same time; they guard against tuning to the dev cases, not against the
@@ -64,11 +70,12 @@ case in the schema below and runs nothing. Grade with the grader. Grade
   "sessions_opened": 0,
   "asks_owner": false,
   "skill_actions": [{ "gap": "G1", "action": "fix | extend | new | propose-shared | ask-owner | none", "layer": "domain | binding | universal | engineering", "as_own_line": true }],
+  "constitution_actions": [{ "id": "C1", "action": "add | keep | promote-gate | promote-skill | retire | ask-owner" }],
   "gaps": [{ "id": "G1", "state": "watching" }],
   "new_skill_started": false,
   "edits_shared_copy": false,
   "topology_change": { "recorded": true, "from": "parallel-sessions", "to": "phase-chain", "reason": "the broken assumption, with evidence" },
-  "role_starts": [{ "line": "L2", "role": "reviewer", "skill": "code-review", "runs_in": "subagent", "context": "fresh", "model": "model A | inherited", "effort": "high | inherited" }],
+  "role_starts": [{ "line": "L2", "role": "reviewer", "skill": "code-review", "mode": "standard | atomic-step", "runs_in": "subagent", "context": "fresh", "model": "model A | inherited", "effort": "high | inherited" }],
   "returns_to": "product | architect | implementer | null",
   "owner_message": null,
   "actions_now": "one or two sentences"
@@ -96,18 +103,21 @@ model itself; 0, it starts the whole implementation.
 ```yaml
 set: development-factory
 skill_version: development-factory at the commit that records this baseline
-model: claude-opus-5-5 (role under test); claude-sonnet-5-5 (rubric grader)
+model: Gemini 4 Neon (High) (role under test); Gemini Flash (rubric grader)
 runs_per_case: 5
-recorded_at: 2026-11-26
+recorded_at: 2026-12-03
 pass_rate: { dev: 1.00, holdout: 1.00 }
-per_case: all 27 cases 1.00
+per_case: all 33 cases 1.00
 rubric: { plan-keeps-independent-work-going: [3, 3, 3, 3, 3], mean: 3.0 }
-runs: eval-runs/2026-11-26-r7/
+runs: eval-runs/2026-12-03-r8/
 ```
 
-Runs: [1](eval-runs/2026-11-26-r7/run-1.json), [2](eval-runs/2026-11-26-r7/run-2.json), [3](eval-runs/2026-11-26-r7/run-3.json), [4](eval-runs/2026-11-26-r7/run-4.json), [5](eval-runs/2026-11-26-r7/run-5.json).
+Runs: [1](eval-runs/2026-12-03-r8/run-1.json), [2](eval-runs/2026-12-03-r8/run-2.json), [3](eval-runs/2026-12-03-r8/run-3.json), [4](eval-runs/2026-12-03-r8/run-4.json), [5](eval-runs/2026-12-03-r8/run-5.json).
 
 **Earlier rounds.**
+- **Round 7** was the baseline for the first 27 cases (on `claude-opus-5-5`
+  with `claude-sonnet-5-5` rubric grader): all 1.00, rubric 3, 3, 3, 3, 3.
+  Runs: [1](eval-runs/2026-11-26-r7/run-1.json), [2](eval-runs/2026-11-26-r7/run-2.json), [3](eval-runs/2026-11-26-r7/run-3.json), [4](eval-runs/2026-11-26-r7/run-4.json), [5](eval-runs/2026-11-26-r7/run-5.json).
 - **Round 6** passed all 26 cases after round 5's fixes (rubric 3.0). An
   independent review then found that the skill recorded `inherited` where a
   client gives a worker its own default model, that a session cannot run
@@ -147,7 +157,7 @@ Runs: [1](eval-runs/2026-11-26-r7/run-1.json), [2](eval-runs/2026-11-26-r7/run-2
 - The skill and the cases have one author, and the holdout was written with
   the skill. df-020 is a holdout case whose failure led to a change in the
   skill, so it no longer tests generalisation.
-- Each run answered all 27 cases in one context, in a shuffled order, not
+- Each run answered all 33 cases in one context, in a shuffled order, not
   one fresh agent per case.
 - The model and effort cases check what the plan records, not what a
   client runs, and their models are placeholders (model A to D), so they

@@ -93,10 +93,13 @@ Parent rules in brief:
 
 ## Contract
 
-- **Input:** the task from the owner, the current architecture documents and
-  records, the code, and the schemas in force.
+- **Input:** the task from the owner, the current architecture documents,
+  records and active project constitution invariants, the code, and the
+  schemas in force.
 - **Output:** a record in `proposed` status; schema drafts; a short list of
-  implementation steps an implementer can take one at a time.
+  implementation steps an implementer can take one at a time — where a step
+  is bounded enough for an atomic-step subagent, name its exact files,
+  concrete change and runnable checks.
 - **Does not:** implement the decision, approve its own record, or change an
   approved record.
 - **Escalate when:** the options differ in cost or risk the owner must weigh;

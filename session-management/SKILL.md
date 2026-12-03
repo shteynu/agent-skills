@@ -176,9 +176,18 @@ Do not open a session:
   the value or record the default. Within what the binding allows:
   - a read-only or mechanical worker (a search, a lookup, a format
     conversion) may run on a cheaper model or at lower effort;
+  - a bounded atomic implementation step — one whose exact files, concrete
+    change and runnable checks are already fixed by an approved record or
+    short contract, with no open design choices — may run in a fresh
+    subagent on the cheaper model and effort the binding names for atomic
+    steps (`implementer_atomic`), provided an independent reviewer still
+    checks the result at its own full binding level; if the step hits
+    unlisted files or ambiguity, it stops and escalates to the standard
+    implementer;
   - work that judges or feeds other work (a spec, a decision record, a
-    review, a grader) never runs at lower effort than the work it judges or
-    feeds;
+    review, a grader) never runs at lower effort than the standard
+    implementer or the work it judges or feeds — using an atomic-step
+    subagent never permits lowering them;
   - a worker that copies the manager's conversation runs on the manager's
     model and effort where the client cannot change them for a copy, so
     work that needs another model starts fresh.
@@ -204,8 +213,12 @@ Do not open a session:
 A worker starts with nothing but its brief and the repository. The brief
 says:
 
-1. Where to start. The project's agent instructions and the branch's task
-   file come first; the brief never replaces them.
+1. Where to start. The project's agent instructions, the active project
+   constitution invariants for the area (when a constitution exists), and
+   the branch's task file come first; the brief never replaces them. For a
+   bounded atomic-step subagent, paste the concise extract (exact allowed
+   files, relevant invariants, concrete change, runnable checks, and the
+   stop-on-unlisted-file rule) so it starts cold with minimal tokens.
 2. The task: the line id, the branch, the worktree, the files or area, and
    the next concrete step. Where the work has roles, the worker's role, its
    role skill, the files it receives from the role before it, and the work

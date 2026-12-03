@@ -53,3 +53,31 @@ Report
 
 A brief for a subagent inside one step is shorter: the task, done-when and
 the report fields. It still never grants more than the owner did.
+
+## Atomic-step subagent brief
+
+Use this compact form when dispatching a pre-sliced atomic implementation
+step to a fresh subagent on the binding's atomic-step model:
+
+```markdown
+Role: implementer (atomic step <step id> of line <line id>)
+- Read <implementation skill> (`Build to the spec`, `Small steps`).
+- Edit ONLY these files: <exact file list>.
+
+Invariants (from project constitution / approved record)
+- <relevant invariant 1, or "none">
+
+Change
+- <exact concrete change for this step>
+
+Done when
+- <runnable check 1 with exact command>
+- <runnable check 2>
+
+Stop and escalate immediately (do NOT widen scope) when:
+- an unlisted file must be edited;
+- the contract or record is silent or contradicts the code;
+- a check fails outside the listed files, or two attempts fail.
+
+Report: status, files edited, commands run with results, and any blocker.
+```
