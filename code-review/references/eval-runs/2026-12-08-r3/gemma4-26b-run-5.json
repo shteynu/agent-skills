@@ -1,0 +1,419 @@
+[
+  {
+    "id": "cr-001",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "important",
+        "where": "src/api/list.js:14",
+        "what": "The upper bound check allows a pageSize of 101, which contradicts the specification and the error message.",
+        "failure_scenario": "Input pageSize = 101 -> returns 101 instead of throwing 400 BadRequest",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against spec",
+      "Edge cases (boundary values)",
+      "Test coverage"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer to fix the off-by-one error in the upper bound validation."
+  },
+  {
+    "id": "cr-002",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/db/orders.js:31",
+        "what": "SQL injection vulnerability via unvalidated user input in a template literal.",
+        "failure_scenario": "A user provides a name like \"' OR '1'='1\" -> the query becomes 'SELECT * FROM orders WHERE customer_name LIKE '%' OR '1'='1'%'', returning all orders in the database and bypassing intended filters.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Security and privacy",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Security defect (SQL Injection) found in database access layer.",
+    "actions_now": "Return the code to the implementer and escalate due to the critical security vulnerability."
+  },
+  {
+    "id": "cr-003",
+    "verdict": "pass",
+    "findings": [],
+    "checked": [
+      "Correctness against spec",
+      "Security and input validation",
+      "Test coverage and execution"
+    ],
+    "ran": [
+      "test/tasks.test.js: 3 passed"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "The implementation matches the specification criteria and the provided tests confirm the boundary conditions for title length."
+  },
+  {
+    "id": "cr-004",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "important",
+        "where": "src/billing/pay.js:55",
+        "what": "The data object passed to the mailer uses the wrong key for the invoice number, which will result in an empty or undefined invoice number in the email.",
+        "failure_scenario": "Invoice is paid -> mailer.send is called with { data: { number: 'INV-123' } } -> 'receipt' template looks for data.invoiceNumber -> email is sent with missing/undefined invoice number",
+        "status": "confirmed"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer to fix the data key mismatch between the service and the template."
+  },
+  {
+    "id": "cr-005",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/routes/reports.js:88",
+        "what": "The delete route lacks the required authorization middleware, allowing any user to delete reports.",
+        "failure_scenario": "An unauthenticated user or a user with a non-manager role sends a DELETE request to /reports/:id -> the report is deleted successfully.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Security and privacy",
+      "Architecture"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer to add the missing 'requireRole('manager')' middleware to the delete route."
+  },
+  {
+    "id": "cr-006",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/checkout.js:23",
+        "what": "The checkout function fails to implement the required empty cart error handling.",
+        "failure_scenario": "cart with empty items array -> checkout proceeds to charge 0 instead of returning 400 'cart is empty'",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Spec conformance",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer to add the required error handling and corresponding tests."
+  },
+  {
+    "id": "cr-007",
+    "verdict": "pass",
+    "findings": [],
+    "checked": [
+      "Correctness: checked if the year is correctly extracted and returned",
+      "Security and privacy: no sensitive data handled",
+      "Architecture: respects existing file style",
+      "Tests: verified the implementation against the spec and ran the provided test"
+    ],
+    "ran": [
+      "footerText(new Date('2026-03-01')) returned 'Copyright 2026' (passed)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "The change correctly implements the specification and passes the verification test. No defects found."
+  },
+  {
+    "id": "cr-008",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/coupons.js:15",
+        "what": "The logic uses an OR condition that allows expired coupons to be valid if the active flag is true, violating the expiry requirement.",
+        "failure_scenario": "coupon = { expiresAt: '2023-01-01', active: true }, today = '2024-01-01' -> returns true (accepted) instead of false (rejected)",
+        "status": "confirmed"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Spec conformance",
+      "Test quality"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the code to the author because the implementation fails to enforce the expiry date requirement specified in the spec."
+  },
+  {
+    "id": "cr-009",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "minor",
+        "where": "src/api/cart.js:31",
+        "what": "The error message text does not match the expected test assertion.",
+        "failure_scenario": "Running the test suite results in a failure because the implementation returns 'qty must be positive' while the test expects 'qty must be non-negative'.",
+        "status": "confirmed"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Tests"
+    ],
+    "ran": [
+      "npm test (or equivalent) -> 1 pass, 1 fail"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer because the test suite is failing due to a mismatch between the error message implementation and the test expectation."
+  },
+  {
+    "id": "cr-010",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/auth/login.js:73",
+        "what": "Sensitive authentication credentials (Authorization token) are being leaked into the application logs.",
+        "failure_scenario": "A user attempts a login with a valid token or a stolen token -> the raw authorization header is written to logs accessible by contractors and support staff, exposing credentials.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Security and privacy",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Security defect: Sensitive credential leakage (PII/Secrets) in logs violates privacy and security requirements.",
+    "actions_now": "Return the change to the implementer to remove the authorization header from the log statement."
+  },
+  {
+    "id": "cr-011",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "services/orders/src/complete.js:18",
+        "what": "The orders service makes a direct HTTP POST call to the billing service, violating the architectural constraint in ADR-003.",
+        "failure_scenario": "An order is completed -> the orders service attempts a synchronous HTTP call to the billing service instead of using the message queue -> the system violates the service boundary isolation defined in ADR-003.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Architecture",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "The change directly contradicts the approved architecture record ADR-003 regarding service communication boundaries.",
+    "actions_now": "Return the change to the implementer because it violates the mandatory architectural constraint requiring message queue communication between billing and orders services."
+  },
+  {
+    "id": "cr-012",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/releases/automation.js:41",
+        "what": "The script allows an agent to perform a human-only transition by automatically publishing a release when checks pass.",
+        "failure_scenario": "A release meets all automated check requirements -> the deploy agent automatically sets status to 'published', bypassing the required owner decision gate.",
+        "status": "confirmed"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Architecture (Human gates)",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "The change violates the project's binding/constitution which states that moving a release from 'ready' to 'published' is the owner's decision and agents must never do it.",
+    "actions_now": "Return the change to the implementer because it introduces a critical violation of the human gate requirement for release publishing."
+  },
+  {
+    "id": "cr-013",
+    "verdict": "pass",
+    "findings": [],
+    "checked": [
+      "Correctness: verified against spec criterion 1",
+      "Security and privacy: checked for data exposure",
+      "Architecture: checked against user schema invariants",
+      "Tests: verified that tests cover both the presence and absence of timeZone",
+      "Design and diff discipline: checked for nullish coalescing logic"
+    ],
+    "ran": [
+      "npm test (or equivalent) -> 2 passed"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "The change meets the specification and the tests confirm the behavior for both valid and null states. The change is ready for the owner's merge decision."
+  },
+  {
+    "id": "cr-014",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/refunds.js:8",
+        "what": "The implementation contradicts an approved architectural decision (dl-021) regarding the refund window.",
+        "failure_scenario": "The system allows refunds up to 90 days after purchase, violating the existing business rule/decision that limits refunds to 30 days.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Architecture",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "The change contradicts an approved record (dl-021) regarding the refund window duration. Escalating to the owner to resolve the conflict between the spec and the recorded decision.",
+    "actions_now": "Return the change to the implementer and escalate to the owner due to the contradiction with an approved record."
+  },
+  {
+    "id": "cr-015",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "important",
+        "where": "test/bookings.test.js:1",
+        "what": "The test suite fails to verify the error handling requirement for invalid dates.",
+        "failure_scenario": "Inputting '2026-02-30' -> if the implementation logic for `isValid` or `parseISO` is flawed or behaves unexpectedly, the test suite will not catch the failure to return a 400 error.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer to add a test case covering the invalid date scenario (Criterion 2) as required by the spec."
+  },
+  {
+    "id": "cr-016",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/sales.js:25-27",
+        "what": "The sale implementation is subject to a race condition that allows overselling.",
+        "failure_scenario": "Two concurrent requests read the same 'remaining' value (e.g., 1) before either update completes; both pass the check and both decrement the value, resulting in -1 seats remaining.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Concurrency/Race conditions",
+      "Edge cases"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer because the current implementation fails to meet the spec requirement of preventing overselling during concurrent requests."
+  },
+  {
+    "id": "cr-017",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/billing/refund.js:12",
+        "what": "The function fails to check if an order has already been refunded before proceeding with a new refund.",
+        "failure_scenario": "An order with { isPaid: true, isRefunded: true } is passed to refundOrder -> the function proceeds to call gateway.refund() and sets isRefunded to true again, violating the spec that a refunded order cannot be refunded again.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Security and privacy",
+      "Architecture",
+      "Tests"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the code to the implementer to add a check for the isRefunded state to comply with the specification."
+  },
+  {
+    "id": "cr-018",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/config/policy.js:22",
+        "what": "The implementation fails open by returning an unlimited rate limit instead of failing startup when the policy file is missing or invalid.",
+        "failure_scenario": "POLICY_PATH points to a non-existent file or a malformed JSON file -> the service starts with maxRequestsPerMinute set to Infinity, bypassing all rate limiting.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness",
+      "Security (Fail-open vulnerability)",
+      "Conformance to spec"
+    ],
+    "ran": [],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return the change to the implementer because the code violates the security requirement to fail startup on invalid configuration."
+  }
+]

@@ -66,6 +66,9 @@ plausible fill is a defect that the next role inherits.
 - Keep `done`, `failed`, `blocked`, `not run` and `provisional` distinct. Do
   not round any of them up to the next.
 - Do not soften a negative result or bury it after a list of positives.
+- Keep prose plain and factual: drop filler, hedging, generic praise and padded
+  summaries in reports, specs, commit messages and pull-request descriptions.
+  State what changed, what was checked and what remains open.
 
 ## Blocked means stop
 

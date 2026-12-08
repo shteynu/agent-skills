@@ -1,6 +1,6 @@
 ---
 name: implementation
-description: The implementer role - build to an approved specification and architecture record in small verifiable steps, write the tests that show each step, never accept one's own code, and handle a specification that is silent or contradicts the code by stopping and recording the question instead of guessing. Use when writing or changing product code from a spec, record or task file.
+description: The implementer role - build to an approved specification and architecture record with minimal, clean diffs and small verifiable steps, reproduce unknown-cause defects and pin behaviour before refactoring, write the tests that show each step, never accept one's own code, and handle a specification that is silent or contradicts the code by stopping and recording the question instead of guessing. Use when writing or changing product code from a spec, record or task file.
 metadata:
   tree-code: E2
   depends-on: verification
@@ -10,10 +10,12 @@ metadata:
 
 ## How to read this skill
 
-Always in force: `Build to the spec` and `Small steps` — they shape every
-edit; `Contract` — the role boundary, above all that you do not accept your
-own work. Conditional: `When the spec is silent or wrong` — the spec does
-not answer a question the code forces, or contradicts the code;
+Always in force: `Build to the spec`, `Code discipline` and `Small steps` — they
+shape every edit, keep diffs minimal, clean and readable; `Contract` — the role
+boundary, above all that you do not accept your own work. Conditional:
+`Debugging and refactoring` — fixing a defect whose cause is unknown, or
+refactoring without changing behaviour; `When the spec is silent or wrong` —
+the spec does not answer a question the code forces, or contradicts the code;
 `Scope` — you notice work outside the task.
 
 Conditional: `Working standalone` — there is no approved spec, task file or
@@ -29,6 +31,20 @@ binding, or a skill this one links to is not available.
   tests. A new pattern needs a reason recorded in the task file.
 - Where the spec defines behavior, write a test for that behavior.
 
+## Code discipline
+
+- **Minimal change:** prefer the smallest diff that satisfies the spec; prefer
+  deleting or simplifying code over adding new abstractions, wrappers or
+  layers.
+- **Subtract before adding:** remove dead code, obsolete branches or redundant
+  adapters in the area you are changing before building new behaviour on top of
+  them, within the task's scope.
+- **Model states cleanly:** encode states and constraints in data shapes and
+  types so illegal states are unrepresentable, rather than scattering boolean
+  flags and `if/else` guards across callers.
+- **Minimize reader load:** avoid unnecessary indirection, pass-through helpers
+  and hidden state that a reviewer must trace across files.
+
 ## Small steps
 
 - Each step leaves the code building and the tests passing, and proves one
@@ -42,6 +58,27 @@ binding, or a skill this one links to is not available.
   runnable checks, edit only those files, run those checks, and stop and
   escalate rather than widening scope if an unlisted file or a design
   decision is needed.
+
+## Debugging and refactoring
+
+- **Unknown-cause defect:**
+  1. Reproduce the failure first (a failing test or repeatable command) before
+     editing product code.
+  2. Narrow the cause with evidence (logs, traces, bisection), discarding any
+     hypothesis the evidence disproves rather than stacking speculative
+     patches.
+  3. After a failed fix attempt, question the shared premise behind your
+     hypothesis before trying another patch on the same assumption; if two
+     approaches still fail, stop and escalate (`Contract`).
+  4. Keep the reproduction test that failed before the fix, apply the minimal
+     fix, and rerun it.
+- **Behaviour-preserving refactor:**
+  1. Pin the existing behaviour first with a characterization test or
+     equivalence check if the current suite does not already lock it down.
+  2. Subtract dead paths and unused wrappers before introducing new shapes;
+     migrate callers before deleting a legacy interface; do not leave
+     permanent dual-path shims unless a record requires a phased rollout.
+  3. Keep the behaviour pin green at every step.
 
 ## When the spec is silent or wrong
 

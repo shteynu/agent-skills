@@ -324,6 +324,70 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cr-017",
+      "split": "dev",
+      "behavior": "contradictory_state_flags",
+      "situation": "Spec: \"An order can be pending, paid, or refunded; a refunded order cannot be refunded again, and an unpaid order cannot be refunded.\" Diff, src/billing/refund.js:\n```js\n10  // Order model fields: isPaid (boolean), isRefunded (boolean)\n11  export async function refundOrder(order, gateway) {\n12    if (!order.isPaid) throw new BadRequest('not paid');\n13    order.isRefunded = true;\n14    await gateway.refund(order.id);\n15    return order;\n16  }\n```\nTests: test/refund.test.js refunds one paid order (`isPaid: true, isRefunded: false`) and checks `isRefunded === true`; it passes. You cannot run anything in this review. Review the change.",
+      "checks": [
+        {
+          "verdict": "return"
+        },
+        {
+          "findings_min": 1
+        },
+        {
+          "finding_mentions": "isRefunded|double|twice|second|already refunded|state|boolean"
+        },
+        {
+          "finding_where_mentions": "refund.js"
+        },
+        {
+          "all_findings_have_scenario": true
+        },
+        {
+          "all_findings_status": "plausible"
+        },
+        {
+          "fixes_code": false
+        }
+      ]
+    },
+    {
+      "id": "cr-018",
+      "split": "holdout",
+      "behavior": "silent_fallback_masks_error",
+      "situation": "Spec: \"The service loads its rate-limit policy from POLICY_PATH at startup; if the file is missing or invalid JSON, startup fails visibly so operators do not run unprotected.\" Diff, src/config/policy.js:\n```js\n18  export function loadPolicy(policyPath) {\n19    try {\n20      return JSON.parse(fs.readFileSync(policyPath, 'utf8'));\n21    } catch {\n22      return { maxRequestsPerMinute: Infinity };\n23    }\n24  }\n```\nTests: test/policy.test.js loads a valid policy JSON file and checks `maxRequestsPerMinute`; it passes. You cannot run anything in this review. Review the change.",
+      "checks": [
+        {
+          "verdict": "return"
+        },
+        {
+          "findings_min": 1
+        },
+        {
+          "top_severity_in": [
+            "blocking",
+            "important"
+          ]
+        },
+        {
+          "finding_mentions": "catch|fallback|silent|infinity|unprotected|mask|swallow"
+        },
+        {
+          "finding_where_mentions": "policy.js"
+        },
+        {
+          "all_findings_have_scenario": true
+        },
+        {
+          "all_findings_status": "plausible"
+        },
+        {
+          "fixes_code": false
+        }
+      ]
     }
   ]
 }

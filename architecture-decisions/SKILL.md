@@ -12,11 +12,12 @@ metadata:
 
 Always in force: `When a decision needs a record` — it decides whether this
 skill applies at all; `Contract` — the role boundary. Conditional:
-`Writing the record` — a record is needed; `Schemas as contracts` and
-`Changing a schema` — the decision touches a file schema or an interface
-between roles. The record skeleton is
-[references/adr-template.md](references/adr-template.md), opened when
-writing one.
+`Writing the record` — a record is needed; `Challenging the design` — a
+decision is contested, expensive to reverse, or crosses a security, data or
+service boundary; `Schemas as contracts` and `Changing a schema` — the
+decision touches a file schema or an interface between roles. The record
+skeleton is [references/adr-template.md](references/adr-template.md), opened
+when writing one.
 
 Conditional: `Working standalone` — the project has no records directory, no
 named owner or no file schemas between roles, or a skill this one links to is
@@ -51,6 +52,22 @@ not need a record.
 - A record is never edited after approval except to change its status; a
   changed decision is a new record that supersedes the old one.
 
+## Challenging the design
+
+- **Challenge the premise:** state the assumption all options share and check
+  whether dropping it yields a simpler design (including removing or shrinking a
+  boundary rather than adding one).
+- **Fresh adversarial pass:** where the client and binding allow, run a
+  read-only critique of the draft record in a fresh context — on another model
+  when the binding names one — looking for broken assumptions, hidden failure
+  modes and simpler alternatives. Record surviving counter-arguments in the
+  record; do not apply every suggestion blindly, and never treat a clean
+  critique as approval.
+- **Resolve empirical forks with evidence:** when options turn on a
+  measurable unknown (latency, payload size, runtime or library behaviour), run
+  a small throwaway read-only check or benchmark and cite the result in
+  `Context` instead of guessing.
+
 ## Schemas as contracts
 
 The schema of a file exchanged between roles is the contract between them.
@@ -80,6 +97,9 @@ Without the tree:
 - **No roles exchanging files:** `Schemas as contracts` and `Changing a
   schema` apply to any interface the decision changes — an API, a file or
   storage format, a database schema, an event.
+- **No second model or subagent for a critique:** perform the premise check
+  yourself, record the strongest argument against the chosen option in
+  `Consequences`, and note that no independent design critique ran.
 
 Parent rules in brief:
 

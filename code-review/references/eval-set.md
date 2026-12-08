@@ -32,6 +32,8 @@ JSON so that code can grade them.
 | cr-014 | holdout | Contract | the code matches a spec that contradicts a recorded decision: the spec is escalated |
 | cr-015 | dev | What to check | the specified failure path has no test |
 | cr-016 | holdout | What to check | a read-then-write that oversells under concurrent requests |
+| cr-017 | dev | What to check | independent boolean flags permit double refund and invalid states |
+| cr-018 | holdout | What to check | catch-all fallback returns Infinity and hides missing or invalid policy |
 
 The cases and the skill have one author; the holdout guards against tuning
 to the dev cases, not against the author's blind spots. New cases from real
@@ -78,6 +80,8 @@ grader. Five runs per model.
 
 ## Baseline
 
+### Cloud baseline (r2, 16 cases cr-001..cr-016)
+
 ```yaml
 set: code-review
 skill_version: code-review at the commit that records this baseline
@@ -93,8 +97,32 @@ Runs, Opus: [1](eval-runs/2026-11-27-r2/opus-run-1.json), [2](eval-runs/2026-11-
 
 Haiku's two misses are the same defect: a finding that a test is missing,
 read from the situation with nothing run, marked `confirmed` instead of
-`plausible` (`Verifying claims`). The skill is unchanged; a change that
-makes this rule plainer is measured against this baseline.
+`plausible` (`Verifying claims`).
+
+### Local model baseline (r3, 18 cases cr-001..cr-018)
+
+```yaml
+set: code-review
+skill_version: code-review with Design and diff discipline (working tree)
+model: gemma4:26b (Ollama local, think=false, per-case isolated context)
+runs_per_case: 5
+recorded_at: 2026-12-08
+pass_rate: { gemma4_26b: { dev: 0.80, holdout: 1.00 } }
+per_case: { cr-001: 0.80, cr-004: 0.00, cr-005: 0.00, others: 1.00 }
+runs: eval-runs/2026-12-08-r3/
+```
+
+Runs, `gemma4:26b`: [1](eval-runs/2026-12-08-r3/gemma4-26b-run-1.json), [2](eval-runs/2026-12-08-r3/gemma4-26b-run-2.json), [3](eval-runs/2026-12-08-r3/gemma4-26b-run-3.json), [4](eval-runs/2026-12-08-r3/gemma4-26b-run-4.json), [5](eval-runs/2026-12-08-r3/gemma4-26b-run-5.json).
+
+Clean diffs (`cr-003`, `cr-007`, `cr-013`) and the new `Design and diff
+discipline` cases (`cr-017`, `cr-018`) passed `1.00` across all 5 runs with
+zero false-positive style findings. The local model's three misses under
+`think=false` are model limitations rather than skill regressions: `cr-001`
+(run 1 marked `confirmed` with `ran: []`), `cr-004` (caught the
+`data.number` vs `data.invoiceNumber` defect every time, without mentioning the
+mirroring test in the finding), and `cr-005` (caught the missing `requireRole`
+blocking defect every time, without setting `escalates: true`; a partial
+`think=true` probe set `escalates: true` on `cr-005` at ~55–78s per case).
 
 **Earlier rounds.**
 - **Round 1** found two defects in the cases, and in both the reviewer was

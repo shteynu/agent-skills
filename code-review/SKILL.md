@@ -42,6 +42,12 @@ no binding or no next gate, or a skill this one links to is not available.
 - **Tests:** do they test the specified behavior, including failure paths?
   Would they fail if the code were wrong? A test that mirrors the
   implementation proves nothing.
+- **Design and diff discipline:** does the change introduce contradictory
+  state flags, dead fallback paths that mask errors, speculative
+  compatibility shims or unmigrated callers that create concrete bug or
+  maintenance risk? Apply the bar of `Findings`: report only defects with
+  a concrete failure scenario or broken invariant, never lint-unenforced
+  style preferences.
 - **Human gates:** can any path let an agent perform a person's transition?
 
 ## Verifying claims
