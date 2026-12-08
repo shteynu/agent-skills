@@ -1,6 +1,6 @@
 ---
 name: retrieval-corpus
-description: The contract for a document corpus and search over it (RAG) that agents cite from - fragment identifiers as spans of normalized source text, the search / get / verify_quote / list_sources interface, deterministic results, cross-language search, fixed normalization, and a question set for measuring search quality. The project owner implements the search; agents implement only a stub and the contract tests. Use when an agent searches or cites the corpus, when writing the stub or contract tests, or when an implementation is being swapped in.
+description: RAG corpus and search contract - span-based fragment IDs on normalized source text, search / get / verify_quote / list_sources interface, deterministic and cross-language search, and search quality sets; owner builds search, agents build stubs/tests. Use when searching or testing corpus contracts.
 metadata:
   tree-code: E9
   depends-on: verification, evidence-citing

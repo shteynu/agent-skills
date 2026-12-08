@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Write or change a skill in this skill tree - frontmatter and tree metadata, declared dependencies, the reading map, the contract of a role skill (input, output, does not, escalate), references/, and the universality rules that keep the shared layer free of any one project's subject matter. Use before creating, splitting, renaming or substantially editing a SKILL.md in this collection or in a project that builds on it.
+description: Write or edit a skill in this tree - frontmatter, layers (U/E/D/P), dependencies, reading map, role contracts, references/, Working standalone, universality rules, and the tree gate. Use before creating, splitting or substantially editing a SKILL.md.
 metadata:
   tree-code: U0
 ---

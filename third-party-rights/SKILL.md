@@ -1,6 +1,6 @@
 ---
 name: third-party-rights
-description: Decide whether third-party content may be used and on what terms - recognize licence types (open government licences, Creative Commons BY / SA / NC / ND, free for noncommercial or research use only, commercial agreement, no stated licence), find the actual terms, tell an informal permission from a licence, recognize a close paraphrase, and prepare the question for a person instead of issuing a legal conclusion. Use before reusing, adapting, translating or shipping text, data, images or instruments someone else wrote.
+description: Third-party content usage rights - classify licences (open gov, CC BY/SA/NC/ND, noncommercial/research, commercial, unstated), locate terms, distinguish informal permission from a licence, avoid close paraphrase, and escalate to people. Use before reusing external content.
 metadata:
   tree-code: U6
   depends-on: agent-foundations

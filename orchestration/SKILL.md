@@ -1,6 +1,6 @@
 ---
 name: orchestration
-description: The coordinator of an agent pipeline as code - order of roles, transition rules, retries with idempotency, a call budget, resumability from files, and visible failure instead of silent substitution; plus the coordinating session in long autonomous runs (state in Git, replaceable session, multi-agent workflows only with consent, parallel work only on separate branches). Use when building or changing a coordinator, or when running a pipeline unattended across sessions.
+description: Pipeline coordinator as code - role order, transitions, idempotent retries, call budgets, file resumability, and visible failure; plus unattended multi-session rules (Git state, consent, separate branches). Use when building coordinators or running unattended pipelines.
 metadata:
   tree-code: E6
   depends-on: pipeline-artifacts

@@ -1,6 +1,6 @@
 ---
 name: human-gates
-description: Decisions that belong to people in an agent pipeline - the kinds of human decision, the rule that an agent never performs a person's transition even when a tool allows it, how to prepare a decision packet, how a decision is recorded, and how autonomous runs defer decisions to a queue as provisional instead of faking them. Use when a step reaches a human decision, when preparing work for review, or when running unattended.
+description: Human-only decisions in an agent pipeline - Approve, Choose, Admit and Accept rules, never performing a person's transition, decision packets, log IDs, and provisional queue entries in unattended runs. Use at human gates or when preparing review packets.
 metadata:
   tree-code: U3
   depends-on: pipeline-artifacts

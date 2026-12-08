@@ -56,9 +56,11 @@ author's blind spots. New cases from real failures go to `holdout` first.
 ## How to run
 
 Give a fresh agent, once per run, the skill, its references (except this
-file, the cases file and the grader), `session-management`, and the
-situations alone, shuffled, without the checks. It returns one answer per
-case in the schema below and runs nothing. Grade with the grader. Grade
+file, the cases file and the grader), `session-management` (including
+[worker-lifecycle.md](../../session-management/references/worker-lifecycle.md)
+and [run-operations.md](../../session-management/references/run-operations.md)),
+and the situations alone, shuffled, without the checks. It returns one answer
+per case in the schema below and runs nothing. Grade with the grader. Grade
 `df-015`'s rubric with a grader on another model. Five runs.
 
 ```json

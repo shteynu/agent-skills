@@ -1,6 +1,6 @@
 ---
 name: implementation
-description: The implementer role - build to an approved specification and architecture record with minimal, clean diffs and small verifiable steps, reproduce unknown-cause defects and pin behaviour before refactoring, write the tests that show each step, never accept one's own code, and handle a specification that is silent or contradicts the code by stopping and recording the question instead of guessing. Use when writing or changing product code from a spec, record or task file.
+description: The implementer role - build to approved spec and ADR with minimal, clean diffs and small verified steps, reproduce unknown-cause bugs, pin behaviour before refactoring, write tests, never accept own code, and escalate silent specs. Use when writing product code.
 metadata:
   tree-code: E2
   depends-on: verification

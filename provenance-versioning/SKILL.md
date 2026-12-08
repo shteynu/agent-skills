@@ -1,6 +1,6 @@
 ---
 name: provenance-versioning
-description: Versions and lineage of units of work in a pipeline - version numbering, lineage from inputs to outputs, a change log, immutability of anything published, and introducing a new version instead of editing an old one. Use when publishing, revising, deprecating or tracing a unit of work, or when designing a catalog that keeps versions.
+description: Versions and lineage of pipeline units - version numbering, bidirectional lineage, changelogs, immutability of published snapshots, and new versions over in-place edits. Use when publishing, revising, deprecating or tracing versioned outputs or catalogs.
 metadata:
   tree-code: U10
   depends-on: pipeline-artifacts

@@ -1,6 +1,6 @@
 ---
 name: verification
-description: Verify changes and runtime behavior before claiming them done - prove a bugfix or feature correct, choose checks proportional to the diff, check merge readiness, verify a deployed environment safely, and record verification evidence (passed, failed, blocked, not run) without unverified claims. Use before any substantive "this works" or "ready to merge" statement.
+description: Proof discipline before claiming done - select proportional checks by changed layer, run typechecks and runtime/smoke checks safely across local/test/deployed environments, and report passed/failed/blocked/not-run evidence. Use before any "works" or "ready to merge" claim.
 metadata:
   tree-code: E0
   depends-on: agent-foundations

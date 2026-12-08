@@ -1,6 +1,6 @@
 ---
 name: persona-simulation
-description: Use simulated users (model-played personas) to catch problems before real people see content - how to describe a persona, how to ask it to restate what it understood, how to record ambiguity, and the governing rule that persona output is a filter in front of people and never data or evidence. Use when pretesting instructions, wording, interface text or translations with simulated users, or when someone proposes treating persona output as a result.
+description: Simulated user personas to catch issues before people see content - persona setup, comprehension restatements, ambiguity logging, and the rule that persona output is a filter, never data or evidence. Use when pretesting wording, UI text or translations.
 metadata:
   tree-code: U8
   depends-on: agent-foundations

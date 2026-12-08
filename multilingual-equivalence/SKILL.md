@@ -1,6 +1,6 @@
 ---
 name: multilingual-equivalence
-description: Produce content in several languages that means the same thing - the TRAPD process (translation, review, adjudication, pretesting, documentation), independent parallel translations, what equivalence means beyond word-for-word, and language-specific hazards for Hebrew (grammatical gender in address and verbs, right-to-left and mixed-direction text) and Russian (one consistent formal or informal "you", case agreement in templates). Use for translating or localizing any content where meaning must survive, and for reviewing translations.
+description: Multilingual content equivalence - TRAPD workflow (translation, review, adjudication, pretesting, documentation), parallel translations, and Hebrew (gender, RTL/bidi) and Russian (register, template case) hazards. Use when translating, localizing or reviewing translations.
 metadata:
   tree-code: U7
   depends-on: agent-foundations

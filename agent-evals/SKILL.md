@@ -1,6 +1,6 @@
 ---
 name: agent-evals
-description: Evaluation sets for agent roles - known good and bad inputs with expected behavior, grading by code first and by rubric where code cannot judge, repeated runs for variance, a held-out part against tuning to the set, and a gate on regression from a recorded baseline rather than an absolute threshold. Use when creating or changing a role skill, a prompt or a model assignment, or when deciding whether an agent role is ready.
+description: Evaluation sets for agent roles - code and rubric grading, variance runs, held-out split, and baseline-regression gate. Use when creating or changing a role skill, prompt or model assignment, or deciding whether an agent role is ready.
 metadata:
   tree-code: E5
   depends-on: qa-testing

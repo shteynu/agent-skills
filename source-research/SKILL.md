@@ -1,6 +1,6 @@
 ---
 name: source-research
-description: Find and verify sources on the web for a corpus or a fact sheet - prefer primary sources over retellings, use only legal access (publisher, author, institutional or open repositories; never shadow libraries), record every URL actually opened, and keep "opened and read" separate from "seen in search results". Use when researching sources, filling a card or registry from the web, or re-checking a field that came from a snippet.
+description: Web source research and verification - primary over secondary sources, legal access only (never shadow libraries), recording every opened URL, and keeping "opened and read" apart from "seen in search". Use when researching sources, filling registries or handling paywalls.
 metadata:
   tree-code: U5
   depends-on: evidence-citing

@@ -1,6 +1,6 @@
 ---
 name: gate-management
-description: Work on a repository's fitness gates - the scripts that turn a rule about the shape of the repository into a refusal (import boundaries, generated copies, forbidden literals, where skills live). Use when a gate has failed and the rule behind it must be understood, when a prose rule should become checkable, or when adding, changing, weakening or removing a gate or a generated artifact, when proving a gate catches what it should (deliberate violations, mutating the check), or when wiring a gate to an edit or pre-commit hook.
+description: Repository fitness gates - turn repo-shape rules (import boundaries, generated artifacts, forbidden literals, skill placement) into scripts, prove them with deliberate violations and mutation testing, and wire to edit hooks, pre-commit and CI. Use when a gate fails or when adding or changing gates.
 metadata:
   tree-code: E8
   depends-on: verification

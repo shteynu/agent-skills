@@ -1,6 +1,6 @@
 ---
 name: product-spec
-description: The product role - turn a request into a specification that others can build and test against - the problem and who has it, scope and non-goals, acceptance criteria that each map to a check, the questions only the owner can answer, and the spec's approval and versions. Use when a feature or a change of behaviour has no approved specification yet, when an implementer, reviewer or QA reports that the spec is silent or wrong, or when the development factory assigns the product role. Not for a bug fix with a known cause, a refactor, or a request that already states testable acceptance criteria.
+description: The product role - turn requests into specs with problem statement, scope/non-goals, numbered acceptance criteria with checks, open questions for the owner, and draft/approved versioning. Use for new features or silent specs; not for known-cause bugs, refactors or already testable requests.
 metadata:
   tree-code: E12
   depends-on: verification, human-gates

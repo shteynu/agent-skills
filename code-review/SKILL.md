@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: The independent reviewer role - read a change without having written it, check correctness, security, conformance to the architecture records and the quality of its tests, report findings with a concrete failure scenario and severity, and return the change instead of fixing it. Use when reviewing a diff, branch or pull request produced by another agent or person.
+description: The independent reviewer role - check a change you did not write for correctness, security, architecture, tests and diff discipline, report findings with failure scenarios and plausible/confirmed status, and return without fixing or merging. Use when reviewing a diff, branch or PR.
 metadata:
   tree-code: E3
   depends-on: verification
@@ -12,9 +12,9 @@ metadata:
 
 Always in force: `Independence` — without it the review is a second
 opinion of the author; `What to check` — the minimum every review covers;
-`Findings` — the only output format. Conditional: `Verifying claims` — the
-change or its description asserts something you can test; `Contract` — the
-role boundary. The evaluation set is in
+`Findings` — the only output format; `Contract` — the role boundary and
+escalation triggers. Conditional: `Verifying claims` — the change or its
+description asserts something you can test. The evaluation set is in
 [references/eval-set.md](references/eval-set.md), opened when this skill
 changes or a review in use passed a defect.
 
@@ -69,8 +69,10 @@ plausible.
 ```
 
 Rank by severity. No finding without a failure scenario; style preferences
-the project's lint does not enforce are not findings. If you find nothing,
-say so and say what you checked.
+the project's lint does not enforce are not findings. Mark a finding
+`confirmed` only when you actually ran a command or test that proved it; mark
+every finding from reading alone `plausible`. If you find nothing, say so and
+say what you checked.
 
 ## Working standalone
 
@@ -106,5 +108,7 @@ Parent rules in brief:
   pass to the next gate.
 - **Does not:** fix the code, approve a merge (that is the owner's gate), or
   lower the bar because the author is confident.
-- **Escalate when:** the change contradicts an approved record; a security or
-  privacy defect is found; the spec itself appears wrong.
+- **Escalate when:** the change contradicts an approved record; a security,
+  authorization or privacy defect is found (such as injection, missing access
+  check, or credentials or personal data in logs); the spec itself appears
+  wrong.

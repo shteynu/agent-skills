@@ -1,6 +1,6 @@
 ---
 name: qa-testing
-description: The QA role - write tests from the specification rather than from the finished implementation, cover failure paths with negative tests, make results deterministic, and prove the properties every agent pipeline must hold (a person's transition is unreachable by an agent, an off-schema file is rejected, assembly is deterministic, the quote check catches an invented quote). Use when writing or reviewing tests for a pipeline or service, or when deciding what a test suite must prove.
+description: The QA role - derive tests from the spec before reading code, cover negative/failure paths, enforce determinism, and verify pipeline properties (unreachable human gates, schema rejection, deterministic assembly, quote checks). Use when writing or reviewing tests.
 metadata:
   tree-code: E4
   depends-on: verification

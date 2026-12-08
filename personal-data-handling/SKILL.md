@@ -1,6 +1,6 @@
 ---
 name: personal-data-handling
-description: Handle data about people in an agent pipeline - collect the minimum, work on aggregates instead of records, apply a publication threshold and small-cell suppression (including complementary suppression against differencing), keep identifiers and free text away from models, and use synthetic data with a known answer for tests. Use when a step reads, analyses, reports or sends data about people, or when designing what is stored about them.
+description: Personal data protection in pipelines - minimum collection, aggregation, small-cell and complementary suppression, keeping identifiers and free text away from models, and synthetic test data. Use when reading, analysing, storing or reporting data about people.
 metadata:
   tree-code: U9
   depends-on: agent-foundations

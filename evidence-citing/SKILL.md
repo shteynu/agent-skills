@@ -1,6 +1,6 @@
 ---
 name: evidence-citing
-description: Rules for an agent citing a corpus - a citation is a fragment identifier plus verbatim text that code can find, source verification codes V / C / K, what to write when no support exists, and how cited claims are checked before they move on. Use whenever an output makes a claim that should rest on a document, and before handing on any file that contains citations.
+description: Rules for citing a corpus - fragment ID plus verbatim quote verifiable by code, V / C / K codes, and "not found" when unsupported. Use whenever output makes document-backed claims or before handing on cited files.
 metadata:
   tree-code: U4
   depends-on: agent-foundations

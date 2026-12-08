@@ -1,6 +1,6 @@
 ---
 name: architecture-decisions
-description: The architect role - write an architecture decision record (context, options, decision, consequences) for the owner to approve, treat file schemas as the contract between roles, and change a schema as a new version with a consumer-first rollout. Use when a change crosses a boundary between components or roles, introduces or changes a schema or interface, or picks between technologies; not for local refactors.
+description: The architect role - write ADRs (context, options, decision, consequences) for owner approval, schemas as contracts, consumer-first schema rollout, and design stress-tests. Use for boundary, schema, interface or technology decisions; not for local refactors.
 metadata:
   tree-code: E1
   depends-on: verification

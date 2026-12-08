@@ -1,6 +1,6 @@
 ---
 name: agent-foundations
-description: Baseline rules for any agent role in a multi-agent pipeline or long autonomous run - stay in the assigned role, make no claim without evidence, never invent quotes, numbers, sources or check results, exchange work through files, report failures exactly as they are, stop on a block instead of working around it, and escalate in a fixed format. Always in force for every role skill in this tree.
+description: Baseline rules for any pipeline or autonomous agent role - stay in role, evidence before claims, never invent, work through files, report as it is, stop on blocks, fixed escalation format. Always in force for every role skill.
 metadata:
   tree-code: U1
 ---

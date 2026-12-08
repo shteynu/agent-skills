@@ -1,6 +1,6 @@
 ---
 name: pipeline-artifacts
-description: How roles in an agent pipeline exchange work as files - every file against a declared schema with provenance fields, statuses of a unit of work and the transitions allowed between them, how to read input and write output, and what to do with a file that does not match its schema. Use when a role reads or writes pipeline files, when a status changes, or when designing the file layout of a new pipeline.
+description: File-based handoffs between pipeline roles - declared schemas, provenance fields, unit statuses and allowed transitions, reading/writing rules, and rejecting off-schema files. Use when roles read or write pipeline artifacts or when designing pipeline layouts.
 metadata:
   tree-code: U2
   depends-on: agent-foundations

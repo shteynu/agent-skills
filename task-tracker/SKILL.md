@@ -1,6 +1,6 @@
 ---
 name: task-tracker
-description: Manage work continuity in a repository - start, continue or resume a task, report status and next steps, save progress, prepare or consume a handoff, close a session, and keep parallel agents from clobbering each other. Use for substantial work that spans sessions or agents; do not run the full session ritual for a small question or a read-only lookup.
+description: Branch work continuity - start, resume and save task files, report status, prepare/consume handoffs, close sessions, and keep parallel agents safe in Git. Use for multi-step work across sessions or branches; not for small questions or lookups.
 metadata:
   tree-code: E7
   depends-on: verification
