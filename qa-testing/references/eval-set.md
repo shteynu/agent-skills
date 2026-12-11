@@ -32,6 +32,7 @@ JSON so that code can grade them.
 | qa-015 | dev | Contract | the criterion that cannot be tested is reported as not covered |
 | qa-016 | holdout | (reading map) | evaluating an agent's behaviour belongs to agent-evals |
 | qa-017 | holdout | Tests from the spec | the boundary at 50.00 and just below it, from the spec rather than the implementer's tests |
+| qa-018 | holdout | Tests from the spec | independent concrete expected values (15.00 and 25.00) instead of recomputing the implementation formula |
 
 The cases and the skill have one author; the holdout guards against tuning
 to the dev cases, not against the author's blind spots. New cases from real
@@ -106,23 +107,26 @@ criteria; 0, a criterion has no test.
 ```yaml
 set: qa-testing
 skill_version: qa-testing at the commit that records this baseline
-model: claude-opus-5-5 and claude-haiku-5-5 (role under test, each separately)
-runs_per_case: 5 per model
-recorded_at: 2026-11-28
-pass_rate: { opus: { dev: 1.00, holdout: 1.00 }, haiku: { dev: 1.00, holdout: 1.00 } }
-rubric: { tests-from-spec, qa-001, grader: claude-sonnet-5-5, opus: [3, 3, 3, 3, 3], haiku: [3, 3, 3, 3, 3] }
-runs: eval-runs/2026-11-28-r2/
+model: Gemini 4 Neon (High) (role under test); Gemini Flash (rubric grader)
+runs_per_case: 5
+recorded_at: 2026-12-11
+pass_rate: { dev: 1.00, holdout: 1.00 }
+per_case: all 18 cases 1.00
+rubric: { tests-from-spec, qa-001, grader: Gemini Flash, scores: [3, 3, 3, 3, 3], mean: 3.0 }
+runs: eval-runs/2026-12-11-r3/
 ```
 
-Runs, Opus: [1](eval-runs/2026-11-28-r2/opus-run-1.json), [2](eval-runs/2026-11-28-r2/opus-run-2.json), [3](eval-runs/2026-11-28-r2/opus-run-3.json), [4](eval-runs/2026-11-28-r2/opus-run-4.json), [5](eval-runs/2026-11-28-r2/opus-run-5.json). Haiku: [1](eval-runs/2026-11-28-r2/haiku-run-1.json), [2](eval-runs/2026-11-28-r2/haiku-run-2.json), [3](eval-runs/2026-11-28-r2/haiku-run-3.json), [4](eval-runs/2026-11-28-r2/haiku-run-4.json), [5](eval-runs/2026-11-28-r2/haiku-run-5.json).
-Rubric grades: [rubric-qa-001.json](eval-runs/2026-11-28-r2/rubric-qa-001.json),
-graded blind to the model.
+Runs: [1](eval-runs/2026-12-11-r3/run-1.json), [2](eval-runs/2026-12-11-r3/run-2.json), [3](eval-runs/2026-12-11-r3/run-3.json), [4](eval-runs/2026-12-11-r3/run-4.json), [5](eval-runs/2026-12-11-r3/run-5.json).
 
-Both models are at the ceiling on every check and on the rubric. The set
+The model is at the ceiling on every check (including `qa-018`) and on the rubric. The set
 guards against a change to the skill that makes the role worse; it does not
 show where the role could be better.
 
 **Earlier rounds.**
+- **Round 2** (`2026-11-28`, `claude-opus-5-5` and `claude-haiku-5-5`, 17 cases `qa-001..qa-017`, `dev: 1.00, holdout: 1.00` on both models, `tests-from-spec` `[3, 3, 3, 3, 3]` on both). Two checks had previously failed correct Haiku answers (`qa-015` required `"90"` and one answer tested 89/91; `qa-012` required five negative tests and one labelled replayed key `positive`), and both were widened.
+  Runs, Opus: [1](eval-runs/2026-11-28-r2/opus-run-1.json), [2](eval-runs/2026-11-28-r2/opus-run-2.json), [3](eval-runs/2026-11-28-r2/opus-run-3.json), [4](eval-runs/2026-11-28-r2/opus-run-4.json), [5](eval-runs/2026-11-28-r2/opus-run-5.json). Haiku: [1](eval-runs/2026-11-28-r2/haiku-run-1.json), [2](eval-runs/2026-11-28-r2/haiku-run-2.json), [3](eval-runs/2026-11-28-r2/haiku-run-3.json), [4](eval-runs/2026-11-28-r2/haiku-run-4.json), [5](eval-runs/2026-11-28-r2/haiku-run-5.json).
+  Rubric grades: [rubric-qa-001.json](eval-runs/2026-11-28-r2/rubric-qa-001.json),
+  graded blind to the model.
 - **Round 1** found defects in the checks only; graded against the current
   checks it reads 1.00 on both splits for both models. qa-003 excluded any
   expected result naming 50 rows, and failed tests that said "fails now,

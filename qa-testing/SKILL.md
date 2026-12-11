@@ -31,6 +31,9 @@ agent pipeline, or a skill this one links to is not available.
   Name tests after the rule, not after the function.
 - When the spec does not say what should happen, that is a finding for the
   spec owner, not a behavior to freeze in a test.
+- State expected values independently from the specification — never compute
+  them by calling or mirroring the implementation, and never accept regenerated
+  snapshots without an explicit rationale tied to a spec change.
 
 ## Pipeline properties
 

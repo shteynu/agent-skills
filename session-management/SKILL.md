@@ -139,7 +139,10 @@ follow it goes back with what is missing. Before passing a report on:
 - compare with the brief: what was asked and not done, or done but not
   asked;
 - check that decisions it made provisionally are in the decision queue
-  ([human-gates](../human-gates/SKILL.md) `Deferred decisions`).
+  ([human-gates](../human-gates/SKILL.md) `Deferred decisions`);
+- treat any review or QA pass as bound to the commit SHA it names; any later
+  commit on the branch invalidates that verdict until re-verified on the new
+  `HEAD`.
 
 Then update the register and tell the owner what is verified, with the
 evidence, and what is not. Never predict or invent a worker's result while

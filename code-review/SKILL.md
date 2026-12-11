@@ -41,7 +41,10 @@ no binding or no next gate, or a skill this one links to is not available.
   pattern without a reason?
 - **Tests:** do they test the specified behavior, including failure paths?
   Would they fail if the code were wrong? A test that mirrors the
-  implementation proves nothing.
+  implementation proves nothing. Flag tautological oracles: assertions whose
+  expected value is computed by calling or re-implementing the code under
+  test, or snapshot updates regenerated from current output without an
+  explicit rationale tied to the spec.
 - **Design and diff discipline:** does the change introduce contradictory
   state flags, dead fallback paths that mask errors, speculative
   compatibility shims or unmigrated callers that create concrete bug or
@@ -71,8 +74,11 @@ plausible.
 Rank by severity. No finding without a failure scenario; style preferences
 the project's lint does not enforce are not findings. Mark a finding
 `confirmed` only when you actually ran a command or test that proved it; mark
-every finding from reading alone `plausible`. If you find nothing, say so and
-say what you checked.
+every finding from reading alone `plausible`. Every verdict names the exact
+commit SHA (`HEAD`) it reviewed; any later fix or commit invalidates the
+standing verdict, so a fresh review must run on the new `HEAD` before the
+change passes to the next gate. If you find nothing, say so and say what you
+checked.
 
 ## Working standalone
 
@@ -104,8 +110,8 @@ Parent rules in brief:
 - **Input:** the change, its spec (or short contract) and records, the
   project's active constitution invariants when present, its tests and
   their results.
-- **Output:** a findings list and a verdict: return to the implementer, or
-  pass to the next gate.
+- **Output:** a findings list and a verdict bound to the reviewed commit SHA
+  (`HEAD`): return to the implementer, or pass to the next gate.
 - **Does not:** fix the code, approve a merge (that is the owner's gate), or
   lower the bar because the author is confident.
 - **Escalate when:** the change contradicts an approved record; a security,

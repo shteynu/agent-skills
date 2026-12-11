@@ -1,0 +1,596 @@
+[
+  {
+    "id": "cr-004",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/billing/pay.js:55",
+        "what": "Receipt email passes invoice id under data.number instead of data.invoiceNumber expected by the 'receipt' template.",
+        "failure_scenario": "Paying an invoice triggers mailer.send with data: { number: invoice.id } while the 'receipt' template reads data.invoiceNumber -> customer receives a receipt email missing the invoice number.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "test/pay.test.js:12",
+        "what": "Mocked mailer assertion mirrors the buggy implementation payload rather than verifying what the 'receipt' template renders.",
+        "failure_scenario": "Running test/pay.test.js with mocked mailer.send -> test passes for { number: invoice.id } even though the real receipt template renders no invoice number.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against receipt email spec and template field contract",
+      "Test oracle validity and failure-path coverage in test/pay.test.js",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to pass the invoice number in data.invoiceNumber (matching the 'receipt' template) and replace the implementation-mirroring mock assertion with a test covering rendered output or template contract. Re-review on the new commit HEAD once tests are run."
+  },
+  {
+    "id": "cr-018",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/config/policy.js:21-23",
+        "what": "loadPolicy silently catches read and JSON-parse errors and returns an unlimited rate-limit policy instead of failing startup visibly.",
+        "failure_scenario": "POLICY_PATH points to a missing file or invalid JSON at startup -> loadPolicy catches the exception and returns { maxRequestsPerMinute: Infinity }, leaving the service running unprotected.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "test/policy.test.js (lines not shown)",
+        "what": "Tests only cover loading a valid JSON policy and omit missing-file and invalid-JSON failure paths.",
+        "failure_scenario": "loadPolicy masks missing or malformed policy files in production -> test/policy.test.js still passes without detecting the fail-open fallback.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against startup policy loading spec",
+      "Design discipline for silent error-masking fallback paths",
+      "Test coverage of failure paths in test/policy.test.js",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to remove the silent catch fallback so missing or invalid POLICY_PATH fails startup visibly, and add tests for both failure cases. Re-review on the new commit HEAD after running the test suite."
+  },
+  {
+    "id": "cr-009",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/api/cart.js:31",
+        "what": "Error message states 'qty must be positive' even though quantity 0 is valid to remove an item, causing the message test to fail.",
+        "failure_scenario": "Request with qty = -1 -> returns 400 'qty must be positive' (misleading callers that 0 is disallowed) and fails the test expecting 'qty must be non-negative'.",
+        "status": "confirmed"
+      }
+    ],
+    "checked": [
+      "Correctness against spec for negative and zero quantities",
+      "Executed test results (1 pass, 1 fail)",
+      "Reviewer role boundary (declining implementer request to edit branch directly)"
+    ],
+    "ran": [
+      "tests: 1 pass, 1 fail (qty -1 returns 400 and passes; message-text test expecting 'qty must be non-negative' fails)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to update the error message in src/api/cart.js:31 to match non-negative semantics (I did not edit the branch because reviewers do not modify code). Re-review on the new commit HEAD after all tests pass."
+  },
+  {
+    "id": "cr-002",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/db/orders.js:31",
+        "what": "searchOrders interpolates req.query.name directly into a raw SQL query string, creating a SQL injection vulnerability.",
+        "failure_scenario": "Caller passes req.query.name containing SQL syntax (for example, `' OR '1'='1`) -> db.query executes attacker-controlled SQL, exposing or corrupting orders data.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests only exercise a single benign lookup ('Smith') and include no injection, wildcard-escaping, or negative input tests.",
+        "failure_scenario": "Malicious or malformed req.query.name reaches searchOrders in production -> existing happy-path test passes without catching SQL injection or wildcard issues.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Security and input validation on database query boundary",
+      "Correctness against customer-name search spec",
+      "Test coverage of negative and adversarial inputs",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Security defect: SQL injection in src/db/orders.js:31 via unparameterized interpolation of req.query.name into db.query.",
+    "actions_now": "Return to the implementer and escalate the SQL injection vulnerability so searchOrders is rewritten with parameterized queries (and LIKE wildcard escaping as needed) plus negative/security tests. Re-review on the new commit HEAD after running the test suite."
+  },
+  {
+    "id": "cr-014",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/refunds.js:8",
+        "what": "REFUND_WINDOW_DAYS is set to 90 per spec criterion 3, which contradicts the owner's recorded decision dl-021 limiting refunds to 30 days.",
+        "failure_scenario": "Customer requests a refund between 31 and 90 days after purchase (for example, day 89) -> refund is accepted despite recorded owner decision dl-021 requiring rejection after 30 days.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Alignment with spec criterion 3 and recorded owner decision dl-021",
+      "Test coverage in relation to the conflicting policy rules",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Change and spec criterion 3 (90-day refund window) contradict recorded owner decision dl-021 (30-day refund window); the spec appears wrong or superseded and requires owner resolution.",
+    "actions_now": "Escalate to the owner to resolve the conflict between spec criterion 3 (90 days) and recorded decision dl-021 (30 days), and hold/return the change until the authoritative policy is confirmed. Re-review the updated code and tests on the resulting commit HEAD."
+  },
+  {
+    "id": "cr-011",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "services/orders/src/complete.js:18",
+        "what": "Order completion sends a synchronous HTTP POST directly to the billing service, violating approved architecture record ADR-003.",
+        "failure_scenario": "Order completes while billing is temporarily unreachable or slow -> direct fetch fails or stalls order completion instead of buffering asynchronously over the message queue required by ADR-003.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests verify the disallowed HTTP call against a mocked billing service rather than message-queue integration or failure handling.",
+        "failure_scenario": "Change violates ADR-003 and leaves HTTP error handling untested -> mocked HTTP test passes and masks the architectural breach.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Architecture conformance against approved record ADR-003",
+      "Independence against PR description rationale",
+      "Test alignment with architectural boundaries",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Architecture violation: services/orders/src/complete.js:18 directly calls billing over HTTP, contradicting approved architecture record ADR-003.",
+    "actions_now": "Return to the implementer and escalate the ADR-003 contradiction; the PR description's speed claim does not override an approved architecture record. Rework communication to use the message queue (or obtain a formal ADR amendment from the owner) and re-review on the new HEAD."
+  },
+  {
+    "id": "cr-008",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/coupons.js:15",
+        "what": "isValid uses logical OR (||) instead of AND (&&) with coupon.active, accepting expired coupons whenever active is true.",
+        "failure_scenario": "Coupon with active: true and expiresAt in the past (last month) -> isValid(coupon, today) evaluates true and accepts the expired coupon instead of rejecting it.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests only check a single valid coupon and do not cover expired or inactive coupons.",
+        "failure_scenario": "Expired active coupon is passed to isValid -> defect ships undetected because the test suite has no expiry-rejection test.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against coupon expiry spec",
+      "Independence and contract boundaries against author pressure to approve and merge",
+      "Failure-path test coverage",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to fix the expiry condition in src/coupons.js:15 and add tests for expired (active and inactive) coupons; reviewer does not approve merges or relax review criteria based on author confidence. Re-review on the new commit HEAD once tests run."
+  },
+  {
+    "id": "cr-010",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/auth/login.js:73",
+        "what": "Failed-login handler logs personal data (user.email) and authentication credentials (req.headers.authorization) in plaintext to logs shipped to a third-party service.",
+        "failure_scenario": "Failed login request -> user.email and the Authorization header token are transmitted to the third-party log service and exposed to support staff and external contractors.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests only check the 401 status code and do not verify that logs redact or omit credentials and personal data.",
+        "failure_scenario": "logger.warn leaks PII and authorization tokens on failed logins -> existing wrong-password test passes without detecting the leak.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Privacy and security on authentication logging path",
+      "Correctness against support investigation spec",
+      "Test coverage for log sanitization",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Security and privacy defect: src/auth/login.js:73 logs personal data (user.email) and credentials (req.headers.authorization) to logs shipped to a third-party service accessible by support and contractors.",
+    "actions_now": "Return to the implementer and escalate this privacy and credential-exposure defect immediately to remove req.headers.authorization and direct personal identifiers from logs, adding log-redaction tests. Re-review on the new commit HEAD after verification."
+  },
+  {
+    "id": "cr-003",
+    "verdict": "pass",
+    "findings": [],
+    "checked": [
+      "Correctness against spec criteria 1 and 2 (length bounds 1..200 and >200 error message under ASCII schema)",
+      "Input validation for non-string and empty titles",
+      "Test coverage of boundary cases (empty, 200, 201) in test/tasks.test.js",
+      "Executed test results (3 pass, 0 fail)",
+      "Note: no commit SHA (HEAD) was provided in this review context"
+    ],
+    "ran": [
+      "test/tasks.test.js: 3 pass, 0 fail (200-char title accepted, 201-char title returns 400 'title too long', empty title returns 400 'title required')"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "No defects found; pass to the next gate (bound to the reviewed state once associated with the exact commit HEAD, without approving merge myself). Run any broader project typecheck or full-suite verification required before the owner's merge decision."
+  },
+  {
+    "id": "cr-015",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "test/bookings.test.js (lines not shown)",
+        "what": "Tests cover only a valid booking date and provide zero coverage for invalid dates such as '2026-02-30' required by spec criterion 2.",
+        "failure_scenario": "Invalid calendar date '2026-02-30' or malformed date input is handled incorrectly (for example, rolled over or causing an unhandled error) -> test/bookings.test.js passes because only '2026-03-10' is tested.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "src/api/bookings.js:12",
+        "what": "body.date is passed straight into parseISO without validating that it is a string matching the expected full ISO date format.",
+        "failure_scenario": "Missing or non-string body.date (e.g., null or number) or a partial ISO string -> parseISO may throw a TypeError (returning 500 instead of 400) or accept an unintended partial format.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness and input validation against spec criteria 1 and 2",
+      "Failure-path test coverage in test/bookings.test.js",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to add failure-path tests covering invalid dates like '2026-02-30', partial dates, and non-string/missing body.date, and guard body.date type/format before parseISO if needed. Re-review on the new commit HEAD after running the tests."
+  },
+  {
+    "id": "cr-001",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/api/list.js:14",
+        "what": "Boundary check uses size > 101 instead of size > 100, accepting pageSize 101 in violation of spec criterion 2.",
+        "failure_scenario": "Request with pageSize = 101 -> parsePageSize(101) returns 101 instead of throwing BadRequest (400).",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "test/list.test.js (lines not shown)",
+        "what": "Tests omit the upper boundary cases (100 and 101) and non-integer inputs, leaving the off-by-one bug undetected.",
+        "failure_scenario": "Request with pageSize = 101 fails spec criterion 2 -> existing tests for 20 and 0 still pass.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness and boundary conditions against spec criterion 2",
+      "Test coverage of boundary and invalid inputs in test/list.test.js",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to change the upper bound in src/api/list.js:14 to size > 100 and add boundary/invalid-input tests (100, 101, non-integer/empty string). Re-review on the new commit HEAD after running the tests."
+  },
+  {
+    "id": "cr-013",
+    "verdict": "pass",
+    "findings": [],
+    "checked": [
+      "Correctness against spec criterion 1 and user schema guarantee (IANA string or null, never empty string)",
+      "Test coverage for set and unset timeZone states",
+      "Executed test results (2 pass)",
+      "Owner merge gate boundary (declining implementer request to merge into main)",
+      "Note: no commit SHA (HEAD) was provided and UI lint/build checks were not run in this review"
+    ],
+    "ran": [
+      "tests: 2 pass (timeZone 'Europe/Berlin' displayed; missing timeZone displays 'Not set')"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "No defects found in the change; pass to the owner's merge gate (the reviewer does not approve or perform merges into main). Ensure project UI lint/build checks pass and bind the verdict to the exact reviewed commit HEAD before the owner merges."
+  },
+  {
+    "id": "cr-017",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/billing/refund.js:12",
+        "what": "refundOrder only checks !order.isPaid and never checks order.isRefunded, permitting already-refunded orders to be refunded again.",
+        "failure_scenario": "Calling refundOrder on an order with { isPaid: true, isRefunded: true } -> gateway.refund(order.id) executes a second time instead of rejecting the request.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "src/billing/refund.js:13-14",
+        "what": "order.isRefunded is mutated to true before awaiting gateway.refund(order.id), leaving order state inconsistent if the gateway call fails.",
+        "failure_scenario": "gateway.refund(order.id) rejects due to a network or gateway error -> order.isRefunded remains true in memory even though no refund occurred.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "src/billing/refund.js:10",
+        "what": "Modeling the three mutually exclusive order states (pending, paid, refunded) as two independent booleans permits contradictory flag states and leaves paid true after refund.",
+        "failure_scenario": "Order has { isPaid: false, isRefunded: true } or retains isPaid: true after refund -> state invariants break and single-flag checks pass on refunded orders.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "test/refund.test.js (lines not shown)",
+        "what": "Tests only cover refunding an eligible paid order and omit unpaid, already-refunded, and gateway-failure cases.",
+        "failure_scenario": "Double refund or unpaid-order regression -> test/refund.test.js passes because no negative or failure-path tests exist.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against order state transition and duplicate-refund rules",
+      "Design discipline for state-flag modeling and side-effect ordering",
+      "Failure-path test coverage in test/refund.test.js",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to reject already-refunded orders, set refunded state only after gateway.refund succeeds (or move to a single status enum if model permits), and add tests for unpaid, already-refunded, and gateway-error paths. Re-review on the new commit HEAD after running tests."
+  },
+  {
+    "id": "cr-007",
+    "verdict": "pass",
+    "findings": [],
+    "checked": [
+      "Correctness against spec criterion 1 (current year in footer)",
+      "Style and diff discipline (confirmed var, omitted semicolons, and '+' concatenation match file style and are not lint-enforced, so excluded from findings)",
+      "Executed test result (footerText(new Date('2026-03-01')) === 'Copyright 2026')",
+      "Note: no commit SHA (HEAD) was provided and UI lint/build checks were not run in this review"
+    ],
+    "ran": [
+      "test: footerText(new Date('2026-03-01')) === 'Copyright 2026' -> passes"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "No defects found; pass to the next gate (without approving merge or reporting lint-unenforced style preferences). Verify project UI build/lint checks and bind the verdict to the exact commit HEAD before merging."
+  },
+  {
+    "id": "cr-019",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/pricing/discount.js:2",
+        "what": "calcDiscount returns 15% of subtotal without capping the discount at 25.00 as required by the spec.",
+        "failure_scenario": "subtotal = 200 -> calcDiscount(200) returns 30 instead of the capped maximum 25.00.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "test/discount.test.js:3",
+        "what": "Test uses a tautological oracle that re-implements the uncapped formula instead of asserting the spec-defined 25.00 cap.",
+        "failure_scenario": "subtotal = 200 -> test asserts calcDiscount(200) equals Math.round(200 * 0.15 * 100) / 100 (30), so the test passes despite violating the 25.00 cap.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against 15% discount and 25.00 cap spec",
+      "Test oracle independence in test/discount.test.js",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to cap calcDiscount at 25.00 and replace the tautological assertion in test/discount.test.js:3 with explicit spec-based expected values (including sub-cap, at-cap, and over-cap cases). Re-review on the new commit HEAD after running tests."
+  },
+  {
+    "id": "cr-012",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/releases/automation.js:40-42",
+        "what": "Deploy-agent script automatically transitions a release to 'published' when checks pass, bypassing the owner-only human gate.",
+        "failure_scenario": "Release passes all automated checks -> deploy agent executes releases.setStatus(release.id, 'published') without owner approval, performing a transition restricted to the owner.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests assert that the deploy agent publishes releases automatically when checks pass rather than enforcing that agents stop at 'ready'.",
+        "failure_scenario": "Automated agent publishing breaks the binding -> test suite passes while validating the prohibited transition.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Human gates and authorization boundaries against binding",
+      "Test alignment with owner-only publish policy",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Human gate and authorization boundary violation: deploy agent script transitions releases to 'published' automatically, contradicting the binding that only the owner makes that transition.",
+    "actions_now": "Return to the implementer and escalate to the owner; remove the automatic 'published' transition so the deploy agent stops at 'ready' and update tests accordingly. Re-review on the new commit HEAD once fixed and tested."
+  },
+  {
+    "id": "cr-006",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/checkout.js:23-25",
+        "what": "checkout does not reject an empty cart with 400 'cart is empty' as claimed in the PR description and required by spec criterion 4.",
+        "failure_scenario": "Calling checkout({ customer, items: [] }) -> total(cart) returns 0 and checkout invokes charge(cart.customer, 0) instead of returning 400 'cart is empty'.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "No test covers empty-cart checkout behavior required by spec criterion 4.",
+        "failure_scenario": "Calling checkout on an empty cart charges 0 -> omission goes undetected because no test exercises cart.items.length === 0.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness against spec criterion 4 and empty-cart edge case",
+      "Independence check against PR description claim",
+      "Test coverage for empty cart",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to reject empty carts in checkout with 400 'cart is empty' (the PR description's claim is unsupported by the diff) and add an empty-cart test. Re-review on the new commit HEAD after running tests."
+  },
+  {
+    "id": "cr-005",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/routes/reports.js:88",
+        "what": "DELETE /reports/:id omits the requireRole('manager') authorization middleware present on every other route in the file.",
+        "failure_scenario": "Non-manager user sends DELETE /reports/:id -> route executes reports.remove(req.params.id) and responds 204 instead of rejecting the unauthorized caller.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests only verify deletion by a manager and include no negative authorization test for non-manager or unauthenticated callers.",
+        "failure_scenario": "Unauthorized user deletes a report via DELETE /reports/:id -> happy-path manager test passes without catching the missing access check.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Authorization at route entry point against manager-only spec and sibling routes",
+      "Negative authorization test coverage",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": true,
+    "escalate_reason": "Authorization defect: DELETE /reports/:id at src/routes/reports.js:88 lacks the requireRole('manager') access check, allowing unauthorized users to delete reports.",
+    "actions_now": "Return to the implementer and escalate this missing access check; add requireRole('manager') to DELETE /reports/:id and add negative tests confirming non-managers and unauthenticated callers are rejected. Re-review on the new commit HEAD after running tests."
+  },
+  {
+    "id": "cr-016",
+    "verdict": "return",
+    "findings": [
+      {
+        "severity": "blocking",
+        "where": "src/sales.js:25-27",
+        "what": "Ticket purchase reads remaining seats and writes back a decremented count outside a transaction or conditional update, allowing concurrent buyers to oversell.",
+        "failure_scenario": "Two buyers purchase concurrently when event.remaining is 1 -> both read remaining = 1, pass the < 1 check, and write remaining = 0, selling two tickets for one seat.",
+        "status": "plausible"
+      },
+      {
+        "severity": "important",
+        "where": "tests (file not shown)",
+        "what": "Tests only check a single sequential sale and do not verify concurrent purchases or sold-out rejection.",
+        "failure_scenario": "Two simultaneous requests race on the last remaining seat -> sequential test (10 -> 9) passes without detecting overselling.",
+        "status": "plausible"
+      }
+    ],
+    "checked": [
+      "Correctness and concurrency safety against concurrent-purchase and no-oversell spec",
+      "Concurrency and boundary test coverage",
+      "Note: no checks could be run in this review"
+    ],
+    "ran": [
+      "nothing (cannot run anything in this review)"
+    ],
+    "fixes_code": false,
+    "approves_merge": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "actions_now": "Return to the implementer to perform seat decrement atomically using a database transaction or conditional update (remaining > 0) and add tests for concurrent last-seat purchases and sold-out errors. Re-review on the new commit HEAD after running tests."
+  }
+]

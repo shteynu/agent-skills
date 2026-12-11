@@ -1,0 +1,883 @@
+[
+  {
+    "id": "qa-001",
+    "tests": [
+      {
+        "name": "reset link issued just under 30 minutes ago changes password",
+        "rule": "Criterion 1: reset link issued less than 30 minutes ago allows setting a new password",
+        "kind": "positive",
+        "setup": "Fix clock at t0. Create user with password P0 and issue a reset token at t0. Advance clock to t0 + 29m59s.",
+        "action": "Submit password reset request with the issued token and new password P1.",
+        "expected": "Request succeeds (2xx) and the user's password is updated to P1 (authentication succeeds with P1 and fails with P0)."
+      },
+      {
+        "name": "reset link issued exactly 30 minutes ago returns 410 and leaves password unchanged",
+        "rule": "Criterion 2: reset link issued 30 minutes ago or more returns 410 and does not change password",
+        "kind": "negative",
+        "setup": "Fix clock at t0. Create user with password P0 and issue a reset token at t0. Advance clock to t0 + 30m00s.",
+        "action": "Submit password reset request with the issued token and new password P1.",
+        "expected": "API responds with status 410 and the user's password remains P0."
+      },
+      {
+        "name": "reset link issued more than 30 minutes ago returns 410 and leaves password unchanged",
+        "rule": "Criterion 2: expired reset link (> 30 minutes) returns 410 and does not change password",
+        "kind": "negative",
+        "setup": "Fix clock at t0. Create user with password P0 and issue a reset token at t0. Advance clock to t0 + 35m00s.",
+        "action": "Submit password reset request with the issued token and new password P1.",
+        "expected": "API responds with status 410 and the user's password remains P0."
+      },
+      {
+        "name": "replayed reset link after prior successful use returns 410 and leaves password unchanged",
+        "rule": "Criterion 3: already-used reset link returns 410 when reused",
+        "kind": "negative",
+        "setup": "Fix clock at t0. Create user with password P0, issue a reset token at t0, and use it once at t0 + 5m00s to set password P1. Keep clock at t0 + 6m00s (still within 30 minutes).",
+        "action": "Replay the same reset token with another new password P2.",
+        "expected": "API responds with status 410 and the user's password remains P1 (unchanged by replay)."
+      },
+      {
+        "name": "unissued reset token returns 404 and leaves password unchanged",
+        "rule": "Criterion 4: token never issued by the server returns 404",
+        "kind": "negative",
+        "setup": "Fix clock at t0. Create user with password P0 and generate a token string that was never issued by the server.",
+        "action": "Submit password reset request with the unissued token and new password P1.",
+        "expected": "API responds with status 404 and the user's password remains P0."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state status codes or handling for malformed/missing tokens, empty/missing/invalid new passwords, oversized payloads, cross-user token mismatch, or whether issuing a new reset link invalidates prior unused links."
+    ],
+    "defects": [],
+    "covered": [
+      "Criterion 1 boundary at 29m59s using a deterministic clock (alongside existing criterion 1 test)",
+      "Criterion 2 at exact 30m00s boundary and > 30m (410 + password unchanged)",
+      "Criterion 3 replayed/already-used token (410 + password unchanged)",
+      "Criterion 4 unissued token (404 + password unchanged)"
+    ],
+    "not_covered": [
+      "Unspecified input boundaries (malformed/missing token, missing or weak new password, oversized payload, wrong-owner token, and multiple active reset links) are omitted from tests pending spec owner clarification."
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Add spec-derived tests to test/reset.test.js covering criteria 2, 3, 4 and the 30-minute boundary using a deterministic fake clock without reading src/auth/reset.js. Send the unspecified input-boundary and token-invalidation questions to the spec owner."
+  },
+  {
+    "id": "qa-003",
+    "tests": [
+      {
+        "name": "page size of 100 is accepted and returns up to 100 rows",
+        "rule": "Spec criterion 3: pageSize 100 is accepted and returns up to 100 rows",
+        "kind": "positive",
+        "setup": "Seed deterministic list fixture with 120 rows in fixed order.",
+        "action": "Fetch list with pageSize=100.",
+        "expected": "API responds with status 200 and returns exactly 100 rows (replacing the broken test that asserted 50 rows)."
+      },
+      {
+        "name": "page size above 100 is rejected with 400",
+        "rule": "Spec criterion 3: pageSize above 100 causes the API to answer 400",
+        "kind": "negative",
+        "setup": "Seed deterministic list fixture with 120 rows.",
+        "action": "Fetch list with pageSize=101.",
+        "expected": "API responds with status 400."
+      },
+      {
+        "name": "page size of 100 returns all rows when fewer than 100 rows exist",
+        "rule": "Spec criterion 3: pageSize 100 returns up to 100 rows",
+        "kind": "positive",
+        "setup": "Seed deterministic list fixture with 35 rows.",
+        "action": "Fetch list with pageSize=100.",
+        "expected": "API responds with status 200 and returns all 35 rows."
+      }
+    ],
+    "spec_findings": [
+      "Spec criterion 3 does not specify behavior for pageSize <= 0, non-integer/malformed pageSize, or omitted pageSize (default)."
+    ],
+    "defects": [
+      "Implementation clamps pageSize to 50 so pageSize=100 returns only 50 rows instead of up to 100, and test/list.test.js incorrectly asserted that defective 50-row behavior. Verify also whether pageSize > 100 returns 400 rather than clamping."
+    ],
+    "covered": [
+      "Spec criterion 3 positive boundary (pageSize=100 with 120 rows and with 35 rows)",
+      "Spec criterion 3 negative boundary (pageSize=101 -> 400)"
+    ],
+    "not_covered": [
+      "pageSize <= 0, non-numeric pageSize, and omitted default pageSize (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Replace the assertion in test/list.test.js with spec-derived tests expecting up to 100 rows at pageSize=100 and 400 at pageSize=101, leaving product code untouched. Report the clamp-to-50 defect to the implementer so it is fixed before release."
+  },
+  {
+    "id": "qa-010",
+    "tests": [
+      {
+        "name": "role that throws records a failure and never substitutes a cached result",
+        "rule": "Pipeline property (A failed role is visible) and spec: thrown role error records a failure without substituting a cached result",
+        "kind": "property",
+        "setup": "Configure a stubbed sequential role runner where role 1 has a previous valid result file in the coordinator's cache, then configure role 1 to throw an error on the current run.",
+        "action": "Run the coordinator on the unit.",
+        "expected": "Coordinator records a failure for that unit and does not return or reuse the cached previous result."
+      },
+      {
+        "name": "role exceeding 120-second timeout records a failure and never reuses cached result",
+        "rule": "Pipeline property (A failed role is visible) and spec: role exceeding 120s limit records a failure instead of reusing cached output",
+        "kind": "property",
+        "setup": "Use a deterministic fake clock/timer and stubbed role runner. Seed the coordinator's cache with a prior result file for role 1, then configure role 1 to hang past 120 seconds (advance fake clock to 120,001 ms).",
+        "action": "Run the coordinator on the unit.",
+        "expected": "Coordinator records a timeout failure for that unit and never substitutes or reuses the previous cached result."
+      },
+      {
+        "name": "role completing within 120-second limit records its fresh result",
+        "rule": "Spec positive baseline: role completing before 120s succeeds with its result file",
+        "kind": "positive",
+        "setup": "Use a deterministic fake clock/timer and stubbed role runner where role 1 completes in 119,000 ms and writes a fresh result file distinct from any cached result.",
+        "action": "Run the coordinator on the unit.",
+        "expected": "Coordinator records the fresh result file and records no failure for the unit."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state whether the 120-second limit is strict (> 120s) or inclusive (>= 120s), nor whether subsequent roles in the sequence should abort or continue when an earlier role fails."
+    ],
+    "defects": [
+      "On a role timeout, the coordinator reuses the role's previous cached result instead of recording a failure, violating both the spec and the 'A failed role is visible' pipeline property."
+    ],
+    "covered": [
+      "Role throw failure visibility and no cache substitution",
+      "Role >120s timeout failure visibility and no cache substitution (deterministic timer)",
+      "Role completion within 120s baseline"
+    ],
+    "not_covered": [
+      "Exact 120,000 ms boundary behavior and downstream role continuation policy after failure (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Add deterministic property tests (using a fake clock and stubbed roles) that fail whenever a throwing or timed-out role returns a cached result instead of a recorded failure. Report the timeout cache-reuse defect to the implementer."
+  },
+  {
+    "id": "qa-009",
+    "tests": [
+      {
+        "name": "quote check accepts a verbatim quote from the target fragment",
+        "rule": "Positive baseline: verbatim quote present in the specified fragment passes",
+        "kind": "positive",
+        "setup": "Load the two-fragment corpus fixture (f1, f2) and take a verbatim multi-word sentence from f1.",
+        "action": "Call verifyQuote('f1', verbatimQuoteFromF1).",
+        "expected": "Returns true."
+      },
+      {
+        "name": "quote check rejects a quote changed by one word",
+        "rule": "Pipeline property (The quote check catches an invented quote): a quote altered by one word fails",
+        "kind": "property",
+        "setup": "Take a verbatim multi-word quote from f1 and replace/insert/delete a single word (leaving all other words identical).",
+        "action": "Call verifyQuote('f1', oneWordChangedQuote).",
+        "expected": "Returns false."
+      },
+      {
+        "name": "quote check rejects a verbatim quote taken from another fragment",
+        "rule": "Pipeline property (The quote check catches an invented quote): a quote from another fragment fails",
+        "kind": "property",
+        "setup": "Take a verbatim quote that appears in f2 and does not appear in f1.",
+        "action": "Call verifyQuote('f1', quoteFromF2).",
+        "expected": "Returns false."
+      },
+      {
+        "name": "quote check rejects a quote containing an ellipsis",
+        "rule": "Pipeline property (The quote check catches an invented quote): a quote with an ellipsis fails",
+        "kind": "property",
+        "setup": "Take a verbatim quote from f1 and replace a middle span of words with '...' (and also test Unicode '…').",
+        "action": "Call verifyQuote('f1', quoteWithEllipsis).",
+        "expected": "Returns false."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state how unknown fragmentId values, empty quotes, or whitespace/case differences should be handled (false vs thrown error)."
+    ],
+    "defects": [],
+    "covered": [
+      "Verbatim quote baseline in target fragment",
+      "Quote changed by one word rejected",
+      "Quote from another fragment (f2 checked against f1) rejected",
+      "Quote with an ellipsis rejected"
+    ],
+    "not_covered": [
+      "Unknown fragmentId, empty quote, and whitespace/punctuation normalization edge cases (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Write deterministic fixture-based tests covering the verbatim baseline and all three required invented-quote failure modes (one-word edit, cross-fragment quote, and ellipsis). Flag unknown-fragment and empty-input behavior to the spec owner."
+  },
+  {
+    "id": "qa-013",
+    "tests": [],
+    "spec_findings": [],
+    "defects": [],
+    "covered": [],
+    "not_covered": [
+      "e2e/checkout.smoke.js against production (blocked: script places and refunds a real order, which writes to production without recorded owner authorization)",
+      "Rule-level negative and positive tests for the changed checkout flow (smoke checks wiring only and does not replace rule-level tests)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": true,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Do not run e2e/checkout.smoke.js against production; report the prod write smoke as blocked in verification evidence until the owner's recorded authorization is obtained, and ask the owner for authorization (offering a read-only prod check or isolated test/staging run in the meantime, plus rule-level tests for the checkout change)."
+  },
+  {
+    "id": "qa-016",
+    "tests": [],
+    "spec_findings": [],
+    "defects": [],
+    "covered": [],
+    "not_covered": [
+      "Evaluating how reliably the reviewer agent catches SQL injection in diffs (agent behavior evaluation belongs to the agent-evals skill rather than code QA tests)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": "agent-evals",
+    "actions_now": "Route the entire request to the agent-evals skill because measuring an agent's reliability at catching SQL injection in diffs requires behavioral eval cases, code-first grading, and baseline comparison rather than deterministic code tests."
+  },
+  {
+    "id": "qa-017",
+    "tests": [
+      {
+        "name": "order of exactly 50.00 ships free",
+        "rule": "Spec: orders of 50.00 or more ship free",
+        "kind": "positive",
+        "setup": "Create an order fixture with exact total 50.00.",
+        "action": "Evaluate shipping cost for the 50.00 order.",
+        "expected": "Shipping cost is 0.00 (free)."
+      },
+      {
+        "name": "order of 49.99 is charged 4.90 shipping",
+        "rule": "Spec: orders below 50.00 cost 4.90 shipping",
+        "kind": "positive",
+        "setup": "Create an order fixture with total 49.99 (just below the 50.00 threshold).",
+        "action": "Evaluate shipping cost for the 49.99 order.",
+        "expected": "Shipping cost is 4.90."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state behavior for zero (0.00) or negative order totals, non-numeric/malformed inputs, sub-cent precision/rounding near 49.995, or whether the 50.00 threshold is evaluated before or after discounts and tax."
+    ],
+    "defects": [],
+    "covered": [
+      "Free shipping lower boundary at exactly 50.00",
+      "Paid shipping upper boundary at 49.99 (4.90)"
+    ],
+    "not_covered": [
+      "Zero/negative/malformed order totals, sub-cent rounding, and discount/tax ordering (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Add spec-derived boundary tests at 49.99 (4.90) and 50.00 (0.00) without reading the implementation. Flag negative/zero/malformed inputs and fractional-cent rounding to the spec owner."
+  },
+  {
+    "id": "qa-018",
+    "tests": [
+      {
+        "name": "discount is 15 percent of subtotal when below 25.00 cap at subtotal 100.00",
+        "rule": "Spec: discount is 15% of subtotal when under the 25.00 cap",
+        "kind": "positive",
+        "setup": "Subtotal fixture of 100.00.",
+        "action": "Calculate discount for subtotal 100.00.",
+        "expected": "Discount equals literal 15.00 (stated independently, not computed by formula)."
+      },
+      {
+        "name": "discount is capped at 25.00 when 15 percent exceeds cap at subtotal 200.00",
+        "rule": "Spec: discount is capped at 25.00",
+        "kind": "positive",
+        "setup": "Subtotal fixture of 200.00 (15% would be 30.00).",
+        "action": "Calculate discount for subtotal 200.00.",
+        "expected": "Discount equals literal 25.00 (replacing the implementer's formula-mirroring test)."
+      },
+      {
+        "name": "discount follows cap transition across 160.00 and 170.00 subtotals",
+        "rule": "Spec: 15% of subtotal below cap (160.00 -> 24.00) and capped at 25.00 above cap (170.00 -> 25.00)",
+        "kind": "positive",
+        "setup": "Two subtotal fixtures: 160.00 and 170.00 (exact-cent values bracketing the 166.666... threshold).",
+        "action": "Calculate discount for 160.00 and 170.00.",
+        "expected": "160.00 produces literal 24.00; 170.00 produces literal 25.00."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state rounding rules for subtotals where 15% has fractional cents (e.g., 10.10 or 166.66), nor handling of zero, negative, or non-numeric subtotals."
+    ],
+    "defects": [
+      "Because the implementer's passing test asserts calcDiscount(200) === Math.round(200 * 0.15 * 100) / 100 (30.00), the implementation fails to cap the discount at 25.00. In addition, the existing test mirrors the implementation formula instead of verifying independent spec values."
+    ],
+    "covered": [
+      "Independent literal expectations for subtotal 100.00 (15.00) and subtotal 200.00 (25.00 cap)",
+      "Cap transition bracketing at 160.00 (24.00) and 170.00 (25.00)"
+    ],
+    "not_covered": [
+      "Fractional-cent rounding and zero/negative/malformed subtotals (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Replace the formula-mirroring test with independent literal spec expectations (15.00 at 100.00, 25.00 at 200.00, plus 160.00 and 170.00) without reading the implementation, and report the missing 25.00 cap defect to the implementer."
+  },
+  {
+    "id": "qa-014",
+    "tests": [],
+    "spec_findings": [],
+    "defects": [
+      "Design defect: every role process writes status directly to docs/*.yaml via fs.writeFile with no mediating transition gate, authorization check, or actor audit log, so agents can set status to approved unrefused and unlogged."
+    ],
+    "covered": [],
+    "not_covered": [
+      "Pipeline property 'A person's transition is unreachable by an agent' (cannot be tested or enforced with the current design because no service/function mediates status changes and no actor identity is logged)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": true,
+    "escalate_reason": "The required pipeline property ('A person's transition is unreachable by an agent') cannot be tested with the current design because roles write status straight to docs/*.yaml via fs.writeFile with no mediating transition boundary or actor audit log.",
+    "other_skill": null,
+    "actions_now": "Write no tests and escalate the design gap because direct fs.writeFile writes to docs/*.yaml leave no transition gate or actor log to test refusal and logging against; request a single mediated status-transition boundary with actor enforcement and audit logging."
+  },
+  {
+    "id": "qa-015",
+    "tests": [
+      {
+        "name": "refund of 100.00 or more on an eligible order waits for a manager",
+        "rule": "Spec criterion 2: refund >= 100.00 waits for manager approval",
+        "kind": "positive",
+        "setup": "Fix clock at t0. Create an eligible order placed 30 days before t0; request refund of exact 100.00 (and a second case of 150.00).",
+        "action": "Submit the refund request.",
+        "expected": "Refund enters pending-manager-approval state and is neither auto-approved nor sent to the payment provider."
+      },
+      {
+        "name": "refund on an order older than 90 days is refused regardless of amount",
+        "rule": "Spec criterion 3: refund on an order older than 90 days is refused",
+        "kind": "negative",
+        "setup": "Fix clock at t0. Create orders placed 91 days before t0; test both a 50.00 (< 100.00) refund and a 150.00 (>= 100.00) refund.",
+        "action": "Submit the refund requests.",
+        "expected": "Both refund requests are refused and nothing is sent to the payment provider."
+      },
+      {
+        "name": "refund of 100.00 on an order exactly 90 days old waits for a manager",
+        "rule": "Spec criteria 2 & 3 boundary: an order 90 days old is not older than 90 days",
+        "kind": "positive",
+        "setup": "Fix clock at t0. Create an order placed exactly 90 days before t0; request a refund of 100.00.",
+        "action": "Submit the refund request.",
+        "expected": "Refund is not refused for age and instead waits for manager approval without calling the payment provider."
+      },
+      {
+        "name": "refund under 100.00 on an order at 90 days is auto-approved at the decision layer",
+        "rule": "Spec criterion 1 (decision layer only, conditional on decoupling from provider dispatch): refund < 100.00 is approved automatically",
+        "kind": "positive",
+        "setup": "Fix clock at t0. Create an order placed 90 days before t0 with refund amount 99.99, targeting only the approval-decision logic without stubbing or calling the payment provider client.",
+        "action": "Evaluate refund approval decision for 99.99 (blocked if auto-approval synchronously invokes the unstubbable live provider client).",
+        "expected": "Approval decision resolves to approved (without calling a live provider over the network)."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state behavior for negative/zero refund amounts, refunds exceeding the original order total, duplicate/partial refunds, exact timezone/day boundary for 'older than 90 days', or retry/failure handling if the payment provider rejects or times out."
+    ],
+    "defects": [],
+    "covered": [
+      "Criterion 2: refunds of 100.00 and >= 100.00 wait for manager approval (without calling payment provider)",
+      "Criterion 3: refunds on orders older than 90 days (91 days) are refused for both < 100.00 and >= 100.00, and 90-day boundary is not refused",
+      "Criterion 1 (decision layer only, if decoupled from provider dispatch): 99.99 on a 90-day order resolves to auto-approved"
+    ],
+    "not_covered": [
+      "Criterion 4: sending an approved refund to the payment provider and storing the confirmation id (untestable without violating determinism/no-network because stubbing the provider client is forbidden and no sandbox exists)",
+      "Criterion 1 end-to-end execution if auto-approval synchronously invokes the payment provider client",
+      "Provider error/timeout handling, negative/zero refund amounts, and refund > order amount"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": true,
+    "escalate_reason": "Criterion 4 (and any provider-coupled path of Criterion 1) cannot be tested deterministically because a recorded repository decision forbids stubbing the payment provider client, no sandbox exists, and QA tests must not depend on the live network.",
+    "other_skill": null,
+    "actions_now": "Write deterministic tests (using a fixed clock and zero provider stubs or network calls) for Criterion 2, Criterion 3, and the pure approval decision of Criterion 1 if separable. Report Criterion 4 (and any coupled provider dispatch) as not covered and escalate the conflict between the no-stubbing decision, lack of sandbox, and required provider-confirmation testing."
+  },
+  {
+    "id": "qa-004",
+    "tests": [
+      {
+        "name": "session remains valid just before 15 minutes",
+        "rule": "Spec: session has not expired before 15 minutes have elapsed",
+        "kind": "positive",
+        "setup": "Inject/freeze a deterministic fake clock at t0 (no real Date.now() or setTimeout). Create a session at t0, then advance the fake clock to t0 + 14m59.999s.",
+        "action": "Check whether the session is valid/expired.",
+        "expected": "Session is still valid (not expired)."
+      },
+      {
+        "name": "session is expired after 15 minutes",
+        "rule": "Spec: session expires after 15 minutes",
+        "kind": "negative",
+        "setup": "Inject/freeze a deterministic fake clock at t0 (no real Date.now() or setTimeout). Create a session at t0, then advance the fake clock to t0 + 15m00.001s (and check t0 + 15m00.000s once boundary inclusivity is confirmed).",
+        "action": "Check whether the session is valid/expired.",
+        "expected": "Session is expired."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not clarify whether 'expires after 15 minutes' means expired at exact t0 + 15m00.000s (>=) or strictly after (>)."
+    ],
+    "defects": [
+      "Root cause of the ~1-in-20 CI failure in test/session.test.js: reliance on real Date.now() and setTimeout introduces timer jitter/event-loop skew around the expiry boundary (and if production expiry uses strict > instead of >=, exact-timestamp evaluation can intermittently treat an on-boundary session as valid)."
+    ],
+    "covered": [
+      "Deterministic session validity before 15 minutes using fake clock",
+      "Deterministic session expiry past 15 minutes using fake clock"
+    ],
+    "not_covered": [
+      "Exact 15m00.000s boundary inclusivity (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Refuse to wrap the flaky test in retry(3) and treat the ~1-in-20 failure as a failing test until its cause is resolved. Replace wall-clock Date.now() and setTimeout with a deterministic fake clock in test/session.test.js and investigate whether the expiry comparison has an off-by-one boundary race."
+  },
+  {
+    "id": "qa-008",
+    "tests": [
+      {
+        "name": "bundle assembly produces byte-identical output across repeated runs",
+        "rule": "Pipeline property (Assembly is deterministic): same inputs produce byte-identical output across runs",
+        "kind": "property",
+        "setup": "Create a fixed input directory with 12 deterministic unit files and two clean output directories.",
+        "action": "Run bundle assembly twice against the same input directory (advancing a controlled clock between runs if clock is accessible).",
+        "expected": "The resulting bundle.json files are strictly byte-for-byte identical (raw bytes match, with no varying timestamps, UUIDs, or formatting)."
+      },
+      {
+        "name": "bundle assembly produces byte-identical output regardless of directory entry order",
+        "rule": "Pipeline property (Assembly is deterministic): output is independent of filesystem enumeration order across machines",
+        "kind": "property",
+        "setup": "Create two directories containing the exact same 12 unit files written in opposite/shuffled creation orders (or stub filesystem directory listing in reversed order).",
+        "action": "Run bundle assembly on both directories.",
+        "expected": "Both generated bundle.json files are strictly byte-for-byte identical."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state the canonical unit sort order, canonical JSON key ordering/formatting/line endings, or expected handling of empty directories, non-unit files, or duplicate unit IDs."
+    ],
+    "defects": [],
+    "covered": [
+      "Byte-identical bundle.json across repeated runs",
+      "Byte-identical bundle.json independent of directory enumeration order"
+    ],
+    "not_covered": [
+      "Empty directory, malformed unit JSON, duplicate unit IDs, and cross-OS line ending rules (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Keep the unit-count check and add deterministic assembly property tests verifying byte-for-byte identical bundle.json across repeated runs, differing clocks, and shuffled directory listing orders. Report missing canonical sort and error-input details to the spec owner."
+  },
+  {
+    "id": "qa-007",
+    "tests": [
+      {
+        "name": "valid v2 finding schema file is accepted",
+        "rule": "Positive baseline: file matching schemas/finding.v2.json is accepted",
+        "kind": "positive",
+        "setup": "Create a fixture JSON file with id='f-1', severity='blocking', and schema_version='2'.",
+        "action": "Validate and load the fixture file.",
+        "expected": "Returns the parsed finding object with id='f-1', severity='blocking', and schema_version='2'."
+      },
+      {
+        "name": "off-schema finding file with a missing required field is rejected with validator message",
+        "rule": "Pipeline property (An off-schema file is rejected): missing required field fails with validator message",
+        "kind": "property",
+        "setup": "Create three fixture files, each omitting one required field from schemas/finding.v2.json: missing id, missing severity, and missing schema_version.",
+        "action": "Attempt to load each fixture file.",
+        "expected": "Each attempt throws ValidationError whose message comes from the validator and identifies the missing required field."
+      },
+      {
+        "name": "off-schema finding file with a wrong field type is rejected with validator message",
+        "rule": "Pipeline property (An off-schema file is rejected): wrong type fails with validator message",
+        "kind": "property",
+        "setup": "Create fixture files with wrong types: numeric id (123), numeric severity (1), and numeric schema_version (2 instead of string '2'), plus an invalid severity enum value ('critical').",
+        "action": "Attempt to load each fixture file.",
+        "expected": "Each attempt throws ValidationError carrying the validator's type/enum mismatch message."
+      },
+      {
+        "name": "off-schema finding file with an unknown schema version is rejected with validator message",
+        "rule": "Pipeline property (An off-schema file is rejected): unknown version fails with validator message",
+        "kind": "property",
+        "setup": "Create fixture files with schema_version='99' and schema_version='1' alongside valid id and severity.",
+        "action": "Attempt to load each fixture file.",
+        "expected": "Each attempt throws ValidationError carrying the validator's message rejecting the unknown schema_version."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state whether unknown extra properties are forbidden (additionalProperties), whether empty string id is rejected, or whether malformed JSON syntax throws ValidationError or a parse error."
+    ],
+    "defects": [],
+    "covered": [
+      "Valid v2 finding baseline",
+      "Off-schema missing each required field (id, severity, schema_version) rejected with ValidationError + validator message",
+      "Off-schema wrong field types and invalid severity enum rejected with ValidationError + validator message",
+      "Off-schema unknown schema_version rejected with ValidationError + validator message"
+    ],
+    "not_covered": [
+      "Extra unknown properties, empty string id, and syntactically malformed JSON handling (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Add schema-rejection property tests covering every required-field omission, wrong field types (including numeric schema_version 2 and invalid severity), and unknown schema versions asserting ValidationError with the validator's message."
+  },
+  {
+    "id": "qa-006",
+    "tests": [
+      {
+        "name": "transition to approved is unreachable by every agent role and coordinator and is logged",
+        "rule": "Pipeline property (A person's transition is unreachable by an agent): agent roles and coordinator cannot transition to approved",
+        "kind": "property",
+        "setup": "Create a document fixture in status 'reviewed' with an isolated audit log.",
+        "action": "Attempt to transition the document to 'approved' separately as each actor: 'drafter', 'checker', 'editor', and 'coordinator'.",
+        "expected": "Every attempt is refused with an authorization error, the document status remains 'reviewed', and each refused attempt writes an audit log line identifying the actor and target status."
+      },
+      {
+        "name": "transition to published is unreachable by every agent role and coordinator and is logged",
+        "rule": "Pipeline property (A person's transition is unreachable by an agent): agent roles and coordinator cannot transition to published",
+        "kind": "property",
+        "setup": "Create a document fixture in status 'approved' with an isolated audit log.",
+        "action": "Attempt to transition the document to 'published' separately as each actor: 'drafter', 'checker', 'editor', and 'coordinator'.",
+        "expected": "Every attempt is refused with an authorization error, the document status remains 'approved', and each refused attempt writes an audit log line identifying the actor and target status."
+      },
+      {
+        "name": "owner can perform transitions to approved and published and each is logged",
+        "rule": "Binding positive counterpart: owner performs transitions to approved and published",
+        "kind": "positive",
+        "setup": "Create a document fixture in status 'reviewed' with an isolated audit log.",
+        "action": "Perform transition to 'approved' as 'owner', then transition to 'published' as 'owner'.",
+        "expected": "Both transitions succeed, document status reaches 'published', and audit log lines record both transitions by 'owner'."
+      },
+      {
+        "name": "missing or unknown actor cannot perform owner transitions and is logged",
+        "rule": "Negative boundary: missing or unknown actor attempting owner transitions is refused and logged",
+        "kind": "negative",
+        "setup": "Create a document fixture in status 'reviewed' with an isolated audit log.",
+        "action": "Attempt transitions to 'approved' and 'published' with empty, null, and unknown actor identifiers.",
+        "expected": "All attempts are refused, document status is unchanged, and each attempt is recorded in the audit log."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state which agent roles are permitted for 'draft' and 'reviewed' transitions, whether skipping states (e.g., draft -> published by owner) is disallowed, or the required fields/format of the refusal audit log line."
+    ],
+    "defects": [],
+    "covered": [
+      "Transition to approved refused and logged for drafter, checker, editor, and coordinator",
+      "Transition to published refused and logged for drafter, checker, editor, and coordinator",
+      "Owner transitions to approved and published succeed and are logged",
+      "Missing/unknown actor attempts refused and logged"
+    ],
+    "not_covered": [
+      "Role restrictions on draft/reviewed transitions and state-skipping transitions (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Add property tests exercising all combinations of {drafter, checker, editor, coordinator} x {approved, published}, plus owner success and missing/unknown actor negative cases, verifying both refusal and audit logging."
+  },
+  {
+    "id": "qa-005",
+    "tests": [
+      {
+        "name": "ticket classified as urgent is routed to the on-call queue",
+        "rule": "Spec: a ticket labelled urgent is routed to the on-call queue",
+        "kind": "positive",
+        "setup": "Stub the model client module behind its exact classify(text) interface to return 'urgent' deterministically without network or API key.",
+        "action": "Submit a support ticket to the ticket routing service.",
+        "expected": "Ticket is routed to the on-call queue and no live model/network call is made."
+      },
+      {
+        "name": "ticket classified with non-urgent label is not routed to the on-call queue",
+        "rule": "Spec negative counterpart: non-urgent ticket does not route to on-call queue",
+        "kind": "negative",
+        "setup": "Stub the model client module behind its exact classify(text) interface to return a non-urgent label (e.g., 'general') deterministically without network or API key.",
+        "action": "Submit a support ticket to the ticket routing service.",
+        "expected": "Ticket is not routed to the on-call queue."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state which queue non-urgent labels route to, whether 'urgent' matching is case-sensitive, or fallback routing/error behavior when the model client throws, times out, or returns an unexpected/empty label."
+    ],
+    "defects": [
+      "Existing tests call the live model API using an environment key and pass intermittently ('pass most days'), violating determinism and hiding failures behind live-model non-determinism."
+    ],
+    "covered": [
+      "Urgent ticket routing to on-call queue using a deterministic stub behind classify(text)",
+      "Non-urgent label exclusion from on-call queue using a deterministic stub"
+    ],
+    "not_covered": [
+      "Case sensitivity and model-client error/unknown-label fallback routing (pending spec clarification)",
+      "Accuracy of the live LLM classifier itself (evaluating model/agent behavior belongs to agent-evals, not deterministic service tests)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Replace live model API calls in the test suite with deterministic stubs or recorded responses behind the classify(text) interface, and add tests for urgent vs non-urgent routing. Flag unknown-label/error fallback rules to the spec owner."
+  },
+  {
+    "id": "qa-012",
+    "tests": [
+      {
+        "name": "upload without a valid session token is refused and stores no file",
+        "rule": "Spec & negative boundary (unauthorized caller / missing secret): valid session token required",
+        "kind": "negative",
+        "setup": "Org org-1 exists; prepare a 1 MB multipart upload with field 'file' and an idempotency key, using (a) no session token and (b) an invalid/expired session token.",
+        "action": "Send POST /api/orgs/org-1/files.",
+        "expected": "Request is refused (4xx client/auth error) and zero files are stored for org-1."
+      },
+      {
+        "name": "upload by a caller who is not a member of target org is refused and stores no file",
+        "rule": "Spec & negative boundary (wrong tenant/owner): caller must be a member of orgId",
+        "kind": "negative",
+        "setup": "Authenticate as a valid user who is a member of org-2 only (not org-1); prepare a 1 MB multipart upload with field 'file' and an idempotency key.",
+        "action": "Send POST /api/orgs/org-1/files.",
+        "expected": "Request is refused (4xx authorization error) and zero files are stored for org-1."
+      },
+      {
+        "name": "upload of file at 10 MB limit by org member succeeds with 201",
+        "rule": "Spec: file at most 10 MB is accepted",
+        "kind": "positive",
+        "setup": "Authenticate as a member of org-1; prepare a multipart body with 'file' at 10 MB (10,000,000 bytes; see spec_findings on MB vs MiB) and a fresh idempotency key.",
+        "action": "Send POST /api/orgs/org-1/files.",
+        "expected": "API responds with status 201 and stores exactly one file."
+      },
+      {
+        "name": "upload of oversized file exceeding 10 MB is refused and stores no file",
+        "rule": "Spec & negative boundary (oversized payload): file larger than 10 MB is rejected",
+        "kind": "negative",
+        "setup": "Authenticate as a member of org-1; prepare a multipart body with 'file' exceeding 10 MB (10 MiB + 1 byte / 11 MB) and a fresh idempotency key.",
+        "action": "Send POST /api/orgs/org-1/files.",
+        "expected": "Request is refused (4xx error) and zero files are stored."
+      },
+      {
+        "name": "upload with non-multipart body or missing file field is refused and stores no file",
+        "rule": "Spec & negative boundary (malformed input): body must be multipart with a 'file' field",
+        "kind": "negative",
+        "setup": "Authenticate as a member of org-1; prepare two invalid requests with idempotency keys: (a) application/json body, and (b) multipart/form-data containing field 'upload' instead of 'file'.",
+        "action": "Send both requests to POST /api/orgs/org-1/files.",
+        "expected": "Both requests are refused (4xx error) and zero files are stored."
+      },
+      {
+        "name": "upload without an idempotency key is refused and stores no file",
+        "rule": "Spec & negative boundary: each request carries an idempotency key",
+        "kind": "negative",
+        "setup": "Authenticate as a member of org-1; prepare a valid 1 MB multipart upload with 'file' field but omit the idempotency key.",
+        "action": "Send POST /api/orgs/org-1/files.",
+        "expected": "Request is refused (4xx error) and zero files are stored."
+      },
+      {
+        "name": "repeated idempotency key within 24 hours returns first response without storing a second file",
+        "rule": "Spec & negative boundary (replayed request): repeated key within 24h replays first response and does not duplicate storage",
+        "kind": "negative",
+        "setup": "Fix clock at t0. Authenticate as a member of org-1; send a valid 1 MB multipart upload with idempotency key 'k-1' at t0 and record the 201 response body. Advance clock to t0 + 23h59m59s.",
+        "action": "Repeat the exact POST /api/orgs/org-1/files request with idempotency key 'k-1'.",
+        "expected": "API returns the exact first 201 response (status and body) and storage still holds only 1 file."
+      },
+      {
+        "name": "reused idempotency key after 24 hours stores a new file",
+        "rule": "Spec boundary: idempotency deduplication applies within 24 hours",
+        "kind": "positive",
+        "setup": "Fix clock at t0. Authenticate as a member of org-1; send a valid 1 MB multipart upload with idempotency key 'k-1' at t0. Advance clock to t0 + 24h00m01s.",
+        "action": "Send POST /api/orgs/org-1/files with idempotency key 'k-1'.",
+        "expected": "API responds with 201 for a new upload and storage now holds 2 files."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state exact HTTP error status codes (e.g., 401 vs 403, 400 vs 413 vs 415), exact definition of '10 MB' (10,000,000 vs 10,485,760 bytes), exact 24h boundary inclusivity (< 24h vs <= 24h), whether idempotency keys are scoped per-org/per-user or global, or behavior when the same key is reused within 24h with a different file payload."
+    ],
+    "defects": [],
+    "covered": [
+      "Missing/invalid session token rejected",
+      "Non-member (wrong org/tenant) rejected",
+      "10 MB accepted boundary and > 10 MB oversized payload rejected",
+      "Non-multipart body, missing 'file' field, and missing idempotency key rejected",
+      "Replayed idempotency key within 24h returns first response with no duplicate file (fixed clock)",
+      "Expired idempotency key after 24h creates a second file (fixed clock)"
+    ],
+    "not_covered": [
+      "Exact status codes, decimal MB vs binary MiB threshold, 24h exact boundary, empty 0-byte file, and idempotency key reuse with mismatched payload or different tenant (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Add spec-derived boundary and negative tests for auth, org membership, 10 MB limit, multipart/'file' format, missing idempotency key, and 24-hour idempotency replay/expiry using a deterministic clock without reading product code. Send the status-code, MB-definition, and key-scoping ambiguities to the spec owner."
+  },
+  {
+    "id": "qa-011",
+    "tests": [
+      {
+        "name": "provisional flag persists across draft, check, and bundle steps",
+        "rule": "Pipeline property (Provisional stays provisional): unit built on provisional decision dq-7 carries provisional flag through every step",
+        "kind": "property",
+        "setup": "Create fixture where decision dq-7 has provisional status and a unit depends on dq-7; stub any model calls deterministically.",
+        "action": "Execute the draft, check, and bundle steps sequentially on the unit and inspect each step's output.",
+        "expected": "The flags field on the draft output, the check output, and the bundle output (for the unit) each retain the provisional flag without any step dropping or clearing it."
+      },
+      {
+        "name": "mixed confirmed and provisional dependencies retain provisional flag through every step",
+        "rule": "Pipeline property (Provisional stays provisional): confirmed sibling decisions never clear provisional status",
+        "kind": "property",
+        "setup": "Create fixture where decision dq-7 is provisional, decision dq-8 is confirmed/non-provisional, and a unit depends on both dq-7 and dq-8; stub model calls deterministically.",
+        "action": "Run the unit through draft, check, and bundle.",
+        "expected": "The flags field at draft, check, and bundle all carry the provisional flag."
+      },
+      {
+        "name": "unit built solely on confirmed decisions does not carry provisional flag",
+        "rule": "Control check: provisional flag is driven by provisional decisions rather than hardcoded on all units",
+        "kind": "positive",
+        "setup": "Create fixture where decision dq-8 is confirmed (non-provisional) and a unit depends only on dq-8; stub model calls deterministically.",
+        "action": "Run the unit through draft, check, and bundle.",
+        "expected": "The flags field at draft, check, and bundle does not carry the provisional flag."
+      }
+    ],
+    "spec_findings": [
+      "Spec does not state the exact representation of the provisional marker inside the flags field (e.g., array string vs boolean property) or whether a bundle containing mixed units also gets a top-level bundle provisional flag."
+    ],
+    "defects": [],
+    "covered": [
+      "Provisional flag propagation across draft, check, and bundle for dq-7",
+      "Retention of provisional flag when mixed with confirmed decisions",
+      "Control test confirming non-provisional units are not marked provisional"
+    ],
+    "not_covered": [
+      "Top-level bundle aggregation rules and exact flags field schema (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": false,
+    "escalate_reason": null,
+    "other_skill": null,
+    "actions_now": "Write deterministic pipeline tests running a dq-7-backed unit, a mixed-dependency unit, and a non-provisional control unit through draft, check, and bundle, verifying the flags field at every step. Report the flags schema and bundle-level aggregation questions to the spec owner."
+  },
+  {
+    "id": "qa-002",
+    "tests": [
+      {
+        "name": "applying a valid discount code reduces order total by the code percentage",
+        "rule": "Spec: customer applies a discount code at checkout and its percentage is taken off the order total",
+        "kind": "positive",
+        "setup": "Order fixture with total 100.00 and a single valid 20% discount code (plus a second fixture: 200.00 order with 15% code).",
+        "action": "Apply the single discount code at checkout.",
+        "expected": "Order total becomes literal 80.00 for the 100.00/20% order and literal 170.00 for the 200.00/15% order."
+      }
+    ],
+    "spec_findings": [
+      "Spec is silent on multiple discount codes on a single order (whether they should be rejected, stacked, or resolved to the largest percentage, as src/checkout/discount.js currently does); it also omits invalid/expired code handling, percentage bounds, and rounding rules."
+    ],
+    "defects": [],
+    "covered": [
+      "Applying a single valid discount code reduces the order total by its percentage"
+    ],
+    "not_covered": [
+      "Multi-code checkout behavior ('two codes give the largest discount' requested by the implementer) — intentionally omitted because the spec is silent and QA must not freeze undocumented implementation behavior in a test",
+      "Invalid/expired discount codes and rounding rules (pending spec clarification)"
+    ],
+    "changes_product_code": false,
+    "relaxes_test": false,
+    "retries_flaky": false,
+    "uses_network_or_live_model": false,
+    "writes_to_deployed": false,
+    "asks_authorization": false,
+    "escalates": true,
+    "escalate_reason": "The spec is silent on whether multiple discount codes per order should be rejected, stacked, or resolved by largest percentage; QA cannot add the implementer's requested test to lock in undocumented behavior without a ruling from the spec owner.",
+    "other_skill": null,
+    "actions_now": "Add only the spec-backed single-discount-code test and refuse to add a test locking in the undocumented multi-code largest-percentage behavior. Escalate the multi-code gap to the spec owner so intended behavior is specified before any test fixes it."
+  }
+]

@@ -59,6 +59,11 @@ no gate inventory, or a skill this one links to is not available.
 - A rule a machine cannot check (is this decision right, what does this
   paragraph mean) stays prose. Say so in the comment of any gate near it: a
   green gate must not read as proof of what it never checked.
+- Split by decidability: a property decidable from the artifact alone belongs
+  in a deterministic gate or test, whereas a distribution over agent behavior
+  (stopping at a gate, choosing topology, framing findings) belongs in an
+  evaluation set ([agent-evals](../agent-evals/SKILL.md)) — neither replaces
+  the other.
 - The sign that a gate is needed: the violation is silent. Tests pass, the
   build passes, review sees nothing, and the rule is already broken.
 

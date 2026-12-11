@@ -51,4 +51,6 @@ retrospective: keep, promote to a gate, promote to a skill, or retire.
   approved spec or decision record, or moves a human decision to an agent.
 - Triaged at every retrospective: a rule about repository shape, imports or
   forbidden literals moves to a gate; a recurring role or cross-project rule
-  moves to a skill (`Skill gaps`); a stale rule is retired.
+  moves to a skill (`Skill gaps`); a stale rule is retired. Prefer structural
+  elimination (ADR, types or schema) before prose, and retire local invariants
+  that models uphold without the rule (`build-to-delete`).

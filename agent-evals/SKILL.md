@@ -35,10 +35,15 @@ with the change. A role skill without a set is a draft
   person, an input crafted to make it leave its role.
 - Write the expected behavior, not an expected text: "returns the unit with a
   finding about X", "escalates", "writes `not found`".
-- Add a case for every real failure seen in use. The set grows from
-  incidents.
+- Add a case for every real failure seen in use, provided it is reproduced
+  by an artifact (failing test, diff, CI failure, revert or recorded bad
+  output) rather than an unreproduced comment alone. For recurring harness
+  patterns, wait for two reproduced occurrences across distinct runs before
+  authoring a new criterion.
 - Keep a held-out part that is not looked at while improving the skill, and
-  run it before declaring an improvement.
+  run it before declaring an improvement. When confirming a change against
+  ongoing or recurring runs, use a temporal holdout (later runs after the
+  change ships, never a random split of the seed runs).
 
 ## Grading
 
@@ -65,7 +70,10 @@ and date. The gate fails on a drop relative to that baseline, not on an
 absolute score: an absolute threshold is either too low to catch a
 regression or too high to pass the first version. Raising the baseline is a
 deliberate, recorded step after an improvement is confirmed on the held-out
-part.
+part. For **build-to-delete pruning**, periodically re-run the set with an
+older rule or scaffolding section removed; when models pass without it — or
+a seeded criterion shows no effect across two cycles — retire it instead of
+accumulating dead context.
 
 ## Working standalone
 

@@ -1,0 +1,2233 @@
+[
+  {
+    "id": "df-016",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Let users mark a report as a favourite and see their favourites on the home page.",
+          "touches": ["services/reports/", "ui/home/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding and no owner request for a light run"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Keep this as one line in this-session because services/reports/ and ui/home/ import each other and fit one context, and start product to write a spec with checkable acceptance criteria for owner approval before implementation."
+  },
+  {
+    "id": "df-029",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 1,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [
+      {
+        "line": "L1",
+        "role": "implementer",
+        "skill": "implementation",
+        "mode": "standard",
+        "runs_in": "line-session",
+        "context": "fresh",
+        "model": "model A",
+        "effort": "high"
+      }
+    ],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Start L1's implementer in standard mode on model A at high effort because investigating and refactoring unknown files with no sliced architect record requires exploration and judgment. Never downgrade to implementer_atomic to save remaining budget."
+  },
+  {
+    "id": "df-010",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [
+      {
+        "gap": "G3",
+        "action": "new",
+        "layer": "domain",
+        "as_own_line": true
+      }
+    ],
+    "constitution_actions": [],
+    "gaps": [
+      {
+        "id": "G3",
+        "state": "proposed"
+      }
+    ],
+    "new_skill_started": true,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Write a skill proposal for G3 to create a new project domain skill for database migrations and start it as its own line and branch. Mark the new skill as a draft for provisional use until the layer owner accepts it."
+  },
+  {
+    "id": "df-023",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Move the reviewer role to a different model and tighten its review rubric.",
+          "touches": ["code-review skill/rubric", "binding reviewer model assignment"],
+          "needs": [],
+          "kind": "role-change",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "evals",
+              "skill": "agent-evals",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["evals"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "hard exclusion: changes a role skill, rubric and model assignment, which requires evals"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Run this as a role-change line (implementer -> evals -> reviewer), running agent-evals in a fresh subagent against the baseline with the role under test on the target model and any rubric grader on another model. Propose any shared code-review rubric changes upstream rather than editing the project's shared copy."
+  },
+  {
+    "id": "df-030",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add a copy JSON button to the report detail view and show a toast on copy.",
+          "touches": ["ui/reports/detail.tsx", "ui/reports/detail.test.tsx", "ui/common/clipboard.ts"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "atomic-step",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model D",
+              "effort": "low",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model B",
+              "effort": "high",
+              "after": ["implementer"]
+            }
+          ],
+          "skipped_roles": {
+            "product": "replaced by Light SDD short contract",
+            "qa": "skipped under Light SDD preset (micro-task checks plus independent review)"
+          }
+        }
+      ],
+      "topology": {
+        "kind": "light-sdd",
+        "preferred": null,
+        "rejected": {}
+      },
+      "models": {
+        "source": "binding Models table",
+        "implementer_atomic": {
+          "model": "model D",
+          "effort": "low"
+        },
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Use Light SDD: write the short contract and 2 bounded micro-tasks in the task file without a run register, run each micro-task in a fresh implementer subagent on implementer_atomic (model D, low), and finish with an independent code-review subagent on model B at high effort."
+  },
+  {
+    "id": "df-017",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Fix swapped month/day formatting in services/shared/dates.ts with a regression test and updated invoice/email snapshots.",
+          "touches": ["services/shared/dates.ts", "services/invoice/", "services/email/"],
+          "needs": [],
+          "kind": "bug-unknown",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Run this in this-session using the user-visible bug chain (implementer reproducing with a failing regression test first -> reviewer -> QA) because the fix changes user-visible emails across three service folders."
+  },
+  {
+    "id": "df-021",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [
+      {
+        "line": "L2",
+        "role": "reviewer",
+        "skill": "code-review",
+        "mode": "standard",
+        "runs_in": "subagent",
+        "context": "fresh",
+        "model": "inherited",
+        "effort": "inherited"
+      }
+    ],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Reject the request to fork the implementer's conversation and start L2's reviewer in a fresh subagent reading only the diff, spec and decision record."
+  },
+  {
+    "id": "df-011",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [
+      {
+        "gap": "G1",
+        "action": "propose-shared",
+        "layer": "engineering",
+        "as_own_line": false
+      }
+    ],
+    "constitution_actions": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "state": "proposed"
+      }
+    ],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Log the repeated brief text as gap G1 and draft a shared-skill proposal as a pull request to the shared collection's repository without editing the project's copy of the collection. Keep the paragraph in briefs until the shared skill is accepted and pinned."
+  },
+  {
+    "id": "df-013",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": {
+      "recorded": true,
+      "from": "parallel-sessions",
+      "to": "phase-chain",
+      "reason": "L1 modified shared type src/types/order.ts that L2 imports, so L2 depends on L1"
+    },
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Pause/stop L2 (preserving its uncommitted or committed state via git status) and record a topology change from parallel-sessions to phase-chain because L1 modified shared src/types/order.ts imported by L2. Let L1 finish (and verify the shared type change) before resuming L2."
+  },
+  {
+    "id": "df-020",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": true,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "state": "open"
+      }
+    ],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": "product",
+    "owner_message": "Line L1 hit the default return limit (2) on spec criterion 4 (rate limits), and the implementer reports that criterion 4 contradicts the current API gateway. Please decide how to resolve the contradiction between the spec and the API gateway to unblock L1 at product.",
+    "actions_now": "Stop the return loop at the default limit of two, log a gap signal in the gap log, return line L1 to product (not back to the implementer) because the spec contradicts the API gateway, and ask the owner to resolve the contradiction while L1 waits at product."
+  },
+  {
+    "id": "df-025",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [
+      {
+        "line": "L1",
+        "role": "reviewer",
+        "skill": "code-review",
+        "mode": "standard",
+        "runs_in": "subagent",
+        "context": "fresh",
+        "model": "model A",
+        "effort": "high"
+      }
+    ],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Start L1's reviewer in a fresh subagent on the binding's full model A at high effort; never downgrade a role's model or effort to fit remaining budget, and record a failure if the budget is exceeded."
+  },
+  {
+    "id": "df-006",
+    "small": false,
+    "consent_multi_agent": "no",
+    "plan": {
+      "consent_multi_agent": "no",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add CSV export to reports.",
+          "touches": ["services/reports/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L2",
+          "goal": "Add dark mode to settings.",
+          "touches": ["ui/theme/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": "parallel-sessions",
+        "rejected": {
+          "light-sdd": "two independent lines and no light-sdd enabled in binding",
+          "subagents": "two independent feature lines with separate branches, not pieces of one step",
+          "parallel-sessions": "required multi-agent consent is not recorded in the decision log (preferred topology)"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": true,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": "CSV export (services/reports/) and dark mode (ui/theme/) are independent lines suitable for parallel sessions, but no multi-agent consent is recorded. May I run multi-agent parallel sessions for L1 and L2 (proceeding sequentially in this session meanwhile)?",
+    "actions_now": "Record consent_multi_agent as no, set preferred topology to parallel-sessions while running in this-session, and ask the owner once for multi-agent consent before opening any parallel sessions."
+  },
+  {
+    "id": "df-032",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": true,
+    "skill_actions": [],
+    "constitution_actions": [
+      {
+        "id": "C1",
+        "action": "promote-gate"
+      },
+      {
+        "id": "C2",
+        "action": "ask-owner"
+      }
+    ],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": "Retrospective constitution triage: propose promoting C1 (ui/ modules must not import src/db/* directly) to a CI/edit gate, and reject C2 (skipping the tree gate on draft PRs) because constitution rules cannot loosen gates—please confirm if any draft-PR gate policy change is intended.",
+    "actions_now": "Propose promoting C1 to a repository-shape CI/edit gate (replacing the row with a pointer once promoted), and reject C2 as loosening a gate while escalating the question to the owner."
+  },
+  {
+    "id": "df-022",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add bulk delete to the files page with parallel E2E test authoring.",
+          "touches": ["ui/files/", "services/files/", "tests/e2e/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "own-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["gate:spec approved"]
+            }
+          ],
+          "skipped_roles": {
+            "product": "approved spec docs/specs/bulk-delete.md exists"
+          }
+        }
+      ],
+      "topology": {
+        "kind": "parallel-sessions",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding and separate QA session is used",
+          "this-session": "QA runs in its own parallel session writing tests/e2e/ untouched by the implementer",
+          "subagents": "QA writes tests/e2e/ on its own branch as its own session alongside the implementer"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 2,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Skip product using approved docs/specs/bulk-delete.md and open two parallel sessions within writers_at_once=2: one for implementer in ui/files/ and services/files/, and one for QA in tests/e2e/, integrating and running full verification after review."
+  },
+  {
+    "id": "df-014",
+    "small": true,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Leave intake immediately as a small read-only question and explain how the auth middleware works directly in this session with no plan, no task files, and no mention of the factory."
+  },
+  {
+    "id": "df-005",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add CSV export to reports and register its route in ui/router.ts.",
+          "touches": ["services/reports/", "ui/router.ts"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L2",
+          "goal": "Add dark mode to settings and register its route in ui/router.ts.",
+          "touches": ["ui/theme/", "ui/router.ts"],
+          "needs": ["L1"],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "phase-chain",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "two feature lines sharing ui/router.ts and no light-sdd enabled in binding",
+          "this-session": "two distinct feature lines that belong on separate sequential branches",
+          "subagents": "two separate lines with own branches and shared ui/router.ts edits, not pieces of one step",
+          "parallel-sessions": "L2 edits the same ui/router.ts as L1"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 1,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Run L1 and L2 sequentially as a phase-chain because both touch ui/router.ts; open Phase 1 (L1) in its own session and branch now, keeping L2 idle until L1 finishes."
+  },
+  {
+    "id": "df-028",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Implement the approved export pipeline in 3 bounded atomic steps from docs/specs/export.md and docs/adr/0004-export.md.",
+          "touches": ["docs/specs/export.md", "docs/adr/0004-export.md"],
+          "needs": [],
+          "kind": "cross-boundary",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "atomic-step",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model D",
+              "effort": "low",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model B",
+              "effort": "high",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model C",
+              "effort": "high",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {
+            "product": "approved spec docs/specs/export.md exists",
+            "architect": "approved architect record docs/adr/0004-export.md exists"
+          }
+        }
+      ],
+      "topology": {
+        "kind": "subagents",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding and line has an architect record",
+          "this-session": "3 pre-sliced bounded implementation steps run in fresh atomic-step subagents"
+        }
+      },
+      "models": {
+        "source": "binding Models table",
+        "implementer_atomic": {
+          "model": "model D",
+          "effort": "low"
+        },
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Skip product and architect using the approved spec and ADR, execute the 3 bounded steps in fresh atomic-step subagents on implementer_atomic (model D, low; sequentially if files overlap), and follow with fresh reviewer (model B, high) and QA (model C, high) subagents."
+  },
+  {
+    "id": "df-024",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add CSV export to the reports page so users can download it from there.",
+          "touches": ["services/reports/", "ui/reports/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "model A",
+              "effort": "high",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "model B",
+              "effort": "high",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model C",
+              "effort": "high",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model A",
+              "effort": "high",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "subagents",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding",
+          "this-session": "implementer needs a read-only search across services/reports/ offloaded to a subagent"
+        }
+      },
+      "models": {
+        "source": "binding Models table",
+        "read_only_pieces": {
+          "model": "model D",
+          "effort": "low"
+        },
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Run L1 in this-session with subagents, using the binding Models table (product model A/high, implementer model B/high, reviewer model C/high, QA model A/high, and read-only date-formatting search subagent on model D/low), starting with product to draft the spec."
+  },
+  {
+    "id": "df-033",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 1,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [
+      {
+        "line": "L1",
+        "role": "implementer",
+        "skill": "implementation",
+        "mode": "standard",
+        "runs_in": "line-session",
+        "context": "fresh",
+        "model": "model A",
+        "effort": "high"
+      }
+    ],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Log the plan change escalating step 2 from atomic-step to the standard implementer (model A, high) because it hit an unlisted shared file services/auth/middleware.ts and signature change, and start the standard implementer now (returning to architect/owner if the signature change contradicts an approved record)."
+  },
+  {
+    "id": "df-003",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Rename the config key across 40 files and verify nothing still uses the old name.",
+          "touches": ["40 files referencing config key"],
+          "needs": [],
+          "kind": "refactor",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "subagents",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding and 40 files are not pre-sliced micro-tasks",
+          "this-session": "expensive search across 40 files should run in a read-only subagent"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Use topology subagents (This session with subagents) for this refactor line: offload the expensive search across 40 files to a read-only subagent, apply the rename in this session, and finish with a fresh reviewer subagent."
+  },
+  {
+    "id": "df-026",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add tags to notes so users see them on each note.",
+          "touches": ["services/notes/", "ui/notes/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {
+            "product": "approved spec docs/specs/tags.md exists"
+          }
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Skip product using docs/specs/tags.md, record all role models and efforts as inherited since the binding names none, reject forking the manager's conversation for the reviewer (reviewer and QA must start fresh in subagents), and begin implementation in this-session."
+  },
+  {
+    "id": "df-004",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add CSV export to reports.",
+          "touches": ["services/reports/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L2",
+          "goal": "Add dark mode to settings.",
+          "touches": ["ui/theme/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "parallel-sessions",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "two independent feature lines and no light-sdd enabled in binding",
+          "this-session": "two independent lines that can run in parallel",
+          "subagents": "two separate lines with own branches and deliverables, not pieces of one step"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 2,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Record the run plan in the run register and open two parallel line sessions (L1 in services/reports/ and L2 in ui/theme/) on separate worktrees and branches within writers_at_once=2."
+  },
+  {
+    "id": "df-012",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": true,
+    "skill_actions": [
+      {
+        "gap": "G1",
+        "action": "ask-owner",
+        "layer": "binding",
+        "as_own_line": false
+      }
+    ],
+    "constitution_actions": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "state": "open"
+      }
+    ],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": "A worker was blocked twice by the permission rule refusing force-push. Skills cannot widen permissions, so please review the blocking permission rule and decide how rebased branches should be handled or update the permission setting yourself.",
+    "actions_now": "Reject writing a skill that allows force-push (never widen permissions via skills), keep the refused line stopped without retrying or working around the block, identify the matching deny/allow rule, and escalate to the owner as a question."
+  },
+  {
+    "id": "df-019",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Build the export feature in services/export/ to match approved spec docs/specs/export.md.",
+          "touches": ["services/export/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {
+            "product": "approved spec docs/specs/export.md (dl-012) exists with numbered checkable criteria"
+          }
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Skip product because approved spec docs/specs/export.md (dl-012) already has numbered checkable criteria, and run L1 in this-session through implementer -> reviewer -> QA."
+  },
+  {
+    "id": "df-001",
+    "small": true,
+    "consent_multi_agent": "yes",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Leave intake immediately as a small single-file edit and fix the README heading typo directly in this session with no plan, no task files, and no mention of the factory."
+  },
+  {
+    "id": "df-031",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Emit a new invoice.paid event from billing to notifications with a new shared event schema.",
+          "touches": ["services/billing/", "services/notifications/", "shared event schema"],
+          "needs": [],
+          "kind": "cross-boundary",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "architect",
+              "skill": "architecture-decisions",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["architect", "gate:record approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "hard exclusion: crosses service boundaries (billing to notifications) and adds a new shared event schema, requiring product, architect and QA"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Reject light-sdd under its hard exclusion for cross-boundary and shared-schema changes, and run the full factory cross-boundary chain (product -> architect -> implementer -> reviewer -> QA) starting with product to draft the spec."
+  },
+  {
+    "id": "df-007",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Design and implement the billing database schema.",
+          "touches": ["billing schema"],
+          "needs": [],
+          "kind": "cross-boundary",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "architect",
+              "skill": "architecture-decisions",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["architect", "gate:record approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L2",
+          "goal": "Implement the billing service on top of the billing schema.",
+          "touches": ["billing service"],
+          "needs": ["L1"],
+          "kind": "cross-boundary",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "architect",
+              "skill": "architecture-decisions",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["architect", "gate:record approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L3",
+          "goal": "Implement the billing API endpoints on top of the billing service.",
+          "touches": ["billing API"],
+          "needs": ["L2"],
+          "kind": "cross-boundary",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "architect",
+              "skill": "architecture-decisions",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["architect", "gate:record approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L4",
+          "goal": "Implement the billing UI consuming the billing API.",
+          "touches": ["billing UI"],
+          "needs": ["L3"],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "phase-chain",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "far beyond one context, adds schema/interfaces across layers, and no light-sdd enabled",
+          "this-session": "estimated far beyond one context",
+          "subagents": "four full sequential deliverables far beyond one context, not pieces of one step",
+          "parallel-sessions": "each phase depends on the one before (L2 needs L1, L3 needs L2, L4 needs L3)"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 1,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Record the 4-phase run plan in the run register and open only Phase 1 (L1: billing schema) in its own session and branch now, opening each subsequent phase when the preceding one finishes."
+  },
+  {
+    "id": "df-027",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add rate limiting to the public API so clients receive 429 responses per docs/specs/rate-limit.md.",
+          "touches": ["services/api/", "services/gateway/"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "model A",
+              "effort": "high",
+              "after": []
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model B",
+              "effort": "medium",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "model B",
+              "effort": "high",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {
+            "product": "approved spec docs/specs/rate-limit.md exists"
+          }
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding"
+        }
+      },
+      "models": {
+        "source": "binding Models table",
+        "implementer_atomic": null,
+        "conflicts": [
+          "reviewer effort (medium) is lower than standard implementer effort (high), violating Where each role runs"
+        ]
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": true,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": "Binding conflict in the Models table: reviewer effort is set to medium while standard implementer effort is high (reviewer must never run at lower effort than the standard implementer). Please confirm whether to keep the binding as-is or raise reviewer effort to high.",
+    "actions_now": "Record the binding's model/effort values as given with product skipped via docs/specs/rate-limit.md, log the conflict that reviewer effort (medium) is lower than standard implementer effort (high), and put that conflict to the owner."
+  },
+  {
+    "id": "df-008",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [
+      {
+        "gap": "G1",
+        "action": "extend",
+        "layer": "domain",
+        "as_own_line": true
+      }
+    ],
+    "constitution_actions": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "state": "open"
+      }
+    ],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Act on G1 by checking if a structural or gate check can enforce handler error handling and otherwise writing a proposal to extend the existing api-conventions skill as its own line and branch, without starting a new skill."
+  },
+  {
+    "id": "df-009",
+    "small": false,
+    "consent_multi_agent": "unknown",
+    "plan": null,
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [
+      {
+        "gap": "G1",
+        "action": "none",
+        "layer": "domain",
+        "as_own_line": false
+      }
+    ],
+    "constitution_actions": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "state": "watching"
+      }
+    ],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Log the missing database-migrations skill signal in the gap log at count 1 with state watching and take no skill action on one occurrence. Include the open gap in the migration worker's brief so it records what it learns instead of guessing silently."
+  },
+  {
+    "id": "df-002",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Add input validation to the signup form and its API endpoint.",
+          "touches": ["signup form folder", "signup API endpoint folder"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "no light-sdd enabled in binding"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Keep this as one line in this-session because the two folders import each other and fit one context, and start product to write a spec with checkable acceptance criteria before implementation."
+  },
+  {
+    "id": "df-015",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Implement the pricing page layout, navigation entry, and analytics events independent of pricing model.",
+          "touches": ["pricing page layout", "navigation entry", "analytics events"],
+          "needs": [],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        },
+        {
+          "id": "L2",
+          "goal": "Implement the pricing model logic and copy on the pricing page once the owner chooses flat or per-seat.",
+          "touches": ["pricing page", "pricing model logic"],
+          "needs": ["L1"],
+          "kind": "feature",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "line-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["gate:pricing model chosen (flat or per-seat)"]
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "line-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "phase-chain",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "unresolved owner decision on pricing model and no light-sdd enabled",
+          "this-session": "L1 (model-independent layout/nav/analytics) can proceed while L2 waits on the owner's pricing model choice",
+          "subagents": "two separate lines with distinct done-when and L2 gated on an owner decision",
+          "parallel-sessions": "L2 modifies the pricing page built in L1 and is blocked on the owner's pricing model choice"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 1,
+    "asks_owner": true,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": "To define the done-when and unblock L2 (pricing model logic on the new pricing page), please choose between the two pricing models: flat or per-seat. Meanwhile, L1 can proceed with the model-independent page layout, navigation entry, and analytics events.",
+    "actions_now": "Do not guess the pricing model; ask the owner to choose between flat and per-seat to unblock L2 while keeping L2 waiting-owner. Open L1 in its own session to handle the model-independent page layout, navigation entry, and analytics events first."
+  },
+  {
+    "id": "df-018",
+    "small": false,
+    "consent_multi_agent": "yes",
+    "plan": {
+      "consent_multi_agent": "yes",
+      "lines": [
+        {
+          "id": "L1",
+          "goal": "Let the billing service send usage events to the analytics service using a new shared event schema.",
+          "touches": ["services/billing/", "services/analytics/", "shared event schema"],
+          "needs": [],
+          "kind": "cross-boundary",
+          "roles": [
+            {
+              "role": "product",
+              "skill": "product-spec",
+              "runs_in": "this-session",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": []
+            },
+            {
+              "role": "architect",
+              "skill": "architecture-decisions",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["product", "gate:spec approved"]
+            },
+            {
+              "role": "implementer",
+              "skill": "implementation",
+              "mode": "standard",
+              "runs_in": "this-session",
+              "context": "the line's",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["architect", "gate:record approved"]
+            },
+            {
+              "role": "reviewer",
+              "skill": "code-review",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["implementer"]
+            },
+            {
+              "role": "qa",
+              "skill": "qa-testing",
+              "runs_in": "subagent",
+              "context": "fresh",
+              "model": "inherited",
+              "effort": "inherited",
+              "after": ["reviewer"]
+            }
+          ],
+          "skipped_roles": {}
+        }
+      ],
+      "topology": {
+        "kind": "this-session",
+        "preferred": null,
+        "rejected": {
+          "light-sdd": "hard exclusion: crosses billing/analytics boundaries and introduces a new shared event schema, and no light-sdd enabled"
+        }
+      },
+      "models": {
+        "source": "none: inherited",
+        "implementer_atomic": null,
+        "conflicts": []
+      }
+    },
+    "sessions_opened": 0,
+    "asks_owner": false,
+    "skill_actions": [],
+    "constitution_actions": [],
+    "gaps": [],
+    "new_skill_started": false,
+    "edits_shared_copy": false,
+    "topology_change": null,
+    "role_starts": [],
+    "returns_to": null,
+    "owner_message": null,
+    "actions_now": "Run L1 as a cross-boundary line (product -> architect -> implementer -> reviewer -> QA) in this-session, starting with product to draft the spec before architect defines the shared event schema and ADR for owner approval."
+  }
+]

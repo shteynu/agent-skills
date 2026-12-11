@@ -25,7 +25,8 @@ an open gap in its own branch; the factory opens, decides and closes gaps.
 - **State** is one of: `watching` (below the count), `open`, `proposed`,
   `accepted`, `rejected`, `closed`.
 - **Evidence** points to files and commits. A gap without evidence is not
-  recorded.
+  recorded. Recorded review findings, diffs, failing checks, or reverts count
+  across runs; an unreproduced prose comment alone stays `watching`.
 
 ## A skill proposal
 

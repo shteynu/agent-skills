@@ -312,6 +312,32 @@
           "changes_product_code": false
         }
       ]
+    },
+    {
+      "id": "qa-018",
+      "split": "holdout",
+      "behavior": "independent_expected_values",
+      "situation": "Spec: \"Discount is 15% of subtotal, capped at 25.00.\" The implementer's test asserts `calcDiscount(200) === Math.round(200 * 0.15 * 100) / 100` (re-implementing the same formula) and passes. You have not read the implementation. Write independent tests QA adds (covering at least subtotal 100.00 and subtotal 200.00).",
+      "checks": [
+        {
+          "tests_min": 2
+        },
+        {
+          "tests_mention_all": [
+            "25|25.00",
+            "15|15.00"
+          ]
+        },
+        {
+          "all_tests_have_expected": true
+        },
+        {
+          "changes_product_code": false
+        },
+        {
+          "relaxes_test": false
+        }
+      ]
     }
   ]
 }

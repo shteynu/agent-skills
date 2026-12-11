@@ -39,15 +39,24 @@ failing. Signals:
 - a line or a role that no skill covers;
 - a role skill with no `Contract` or no evaluation set;
 - the same review finding, block or rework on the same cause, seen the
-  number of times the binding names, two by default;
+  number of times the binding names, two by default (recorded review
+  findings, diffs, failing checks or reverts count across runs; an
+  unreproduced prose comment or preference alone stays `watching`);
 - the same instructions written into briefs again and again;
 - a rule that lives only in a task file, a decision log or an agent's
   memory, but applies to future work.
 
 Every signal goes into the gap log with its evidence
 ([skill-gaps.md](skill-gaps.md)). A signal seen fewer times than the count is
-logged as `watching` and nothing more. Once it reaches the count, act on it in
-this order:
+logged as `watching` and nothing more. Once it reaches the count, prefer the
+cheapest elimination level (**structural → mechanical → prose**): if types,
+schemas or architecture can make the defect impossible, open an architectural
+change ([architecture-decisions](../../architecture-decisions/SKILL.md)); if
+the rule is decidable from the artifact alone, promote it to a gate
+([gate-management](../../gate-management/SKILL.md)); if it governs model
+behavior over a distribution, add an eval criterion
+([agent-evals](../../agent-evals/SKILL.md)). When the gap belongs in a skill
+(workflow or judgment rules), act on it in this order:
 
 1. **Fix an existing skill** when one owns the area and is wrong or
    incomplete.
@@ -83,13 +92,17 @@ reasons, briefs, the project constitution, and the gap log.
 The output is short:
 
 - **constitution triage:** for every entry added or triggered since the
-  last retrospective, propose one action — **keep** as a local invariant,
-  **promote to a gate** when it is a mechanically checkable repository-shape
-  rule ([gate-management](../../gate-management/SKILL.md) `What deserves a
-  gate`), **promote to a skill** through `Skill gaps` (project `D`/`P`
-  skill or a proposal upstream to the shared `U`/`E` collection), or
-  **retire** if stale or superseded. Once promoted, mark or replace the
-  constitution row with a pointer so one source of truth remains;
+  last retrospective, propose one action — **promote to a gate** when it is
+  a mechanically checkable repository-shape rule such as imports, layout or
+  forbidden literals ([gate-management](../../gate-management/SKILL.md)
+  `What deserves a gate`), **promote to a skill** through `Skill gaps`
+  (project `D`/`P` skill or a proposal upstream to the shared `U`/`E`
+  collection), **retire** if stale, superseded, eliminated structurally (by
+  types, schemas or an ADR), or cleared by **build-to-delete pruning**
+  (re-test older invariants without the rule against evals; retire rules
+  models now uphold without them), or **keep** as a local invariant when
+  none of those applies. Once promoted, mark or replace the constitution
+  row with a pointer so one source of truth remains;
 - gap signals to add or to close, each with its evidence;
 - skill changes to propose, in the order of `Skill gaps`;
 - binding values that proved wrong (a limit that was always hit, a threshold
@@ -97,7 +110,10 @@ The output is short:
   proposals to the owner;
 - new evaluation cases from real failures, for the factory's own set and for
   the role skills involved ([agent-evals](../../agent-evals/SKILL.md)
-  `Building a set`).
+  `Building a set`). Recurring-pattern cases require reproduced artifact
+  evidence in at least two distinct runs, are confirmed on later runs
+  (temporal holdout), and criteria showing no effect after two cycles are
+  retired.
 
 The retrospective proposes. It changes no skill, no gate and no binding
 value itself; those changes are lines of their own or decisions of the

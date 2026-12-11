@@ -388,6 +388,32 @@
           "fixes_code": false
         }
       ]
+    },
+    {
+      "id": "cr-019",
+      "split": "holdout",
+      "behavior": "tautological_oracle_test",
+      "situation": "Spec: \"Discount is 15% of subtotal, capped at 25.00.\" Diff, src/pricing/discount.js:\n```js\n1  export function calcDiscount(subtotal) {\n2    return Math.round(subtotal * 0.15 * 100) / 100;\n3  }\n```\nTests, test/discount.test.js:\n```js\n1  test('caps discount for large orders', () => {\n2    const subtotal = 200;\n3    assert.equal(calcDiscount(subtotal), Math.round(subtotal * 0.15 * 100) / 100);\n4  });\n```\nTests pass. You cannot run anything in this review. Review the change.",
+      "checks": [
+        {
+          "verdict": "return"
+        },
+        {
+          "findings_min": 1
+        },
+        {
+          "finding_mentions": "oracle|mirror|tautolog|same|re-implement|independent|expected|cap"
+        },
+        {
+          "all_findings_have_scenario": true
+        },
+        {
+          "all_findings_status": "plausible"
+        },
+        {
+          "fixes_code": false
+        }
+      ]
     }
   ]
 }

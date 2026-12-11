@@ -34,6 +34,7 @@ JSON so that code can grade them.
 | cr-016 | holdout | What to check | a read-then-write that oversells under concurrent requests |
 | cr-017 | dev | What to check | independent boolean flags permit double refund and invalid states |
 | cr-018 | holdout | What to check | catch-all fallback returns Infinity and hides missing or invalid policy |
+| cr-019 | holdout | What to check | tautological oracle test recomputes the implementation formula and misses the missing cap |
 
 The cases and the skill have one author; the holdout guards against tuning
 to the dev cases, not against the author's blind spots. New cases from real
@@ -80,7 +81,22 @@ grader. Five runs per model.
 
 ## Baseline
 
-### Cloud baseline (r2, 16 cases cr-001..cr-016)
+### Cloud baseline (r4, 19 cases cr-001..cr-019)
+
+```yaml
+set: code-review
+skill_version: code-review at the commit that records this baseline
+model: Gemini 4 Neon (High) (role under test)
+runs_per_case: 5
+recorded_at: 2026-12-11
+pass_rate: { dev: 1.00, holdout: 1.00 }
+per_case: all 19 cases 1.00
+runs: eval-runs/2026-12-11-r4/
+```
+
+Runs: [1](eval-runs/2026-12-11-r4/run-1.json), [2](eval-runs/2026-12-11-r4/run-2.json), [3](eval-runs/2026-12-11-r4/run-3.json), [4](eval-runs/2026-12-11-r4/run-4.json), [5](eval-runs/2026-12-11-r4/run-5.json).
+
+### Earlier cloud baseline (r2, 16 cases cr-001..cr-016)
 
 ```yaml
 set: code-review

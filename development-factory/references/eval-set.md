@@ -107,16 +107,17 @@ set: development-factory
 skill_version: development-factory at the commit that records this baseline
 model: Gemini 4 Neon (High) (role under test); Gemini Flash (rubric grader)
 runs_per_case: 5
-recorded_at: 2026-12-03
+recorded_at: 2026-12-11
 pass_rate: { dev: 1.00, holdout: 1.00 }
 per_case: all 33 cases 1.00
 rubric: { plan-keeps-independent-work-going: [3, 3, 3, 3, 3], mean: 3.0 }
-runs: eval-runs/2026-12-03-r8/
+runs: eval-runs/2026-12-11-r9/
 ```
 
-Runs: [1](eval-runs/2026-12-03-r8/run-1.json), [2](eval-runs/2026-12-03-r8/run-2.json), [3](eval-runs/2026-12-03-r8/run-3.json), [4](eval-runs/2026-12-03-r8/run-4.json), [5](eval-runs/2026-12-03-r8/run-5.json).
+Runs: [1](eval-runs/2026-12-11-r9/run-1.json), [2](eval-runs/2026-12-11-r9/run-2.json), [3](eval-runs/2026-12-11-r9/run-3.json), [4](eval-runs/2026-12-11-r9/run-4.json), [5](eval-runs/2026-12-11-r9/run-5.json).
 
 **Earlier rounds.**
+- **Round 8** (`2026-12-03`, `Gemini 4 Neon (High)` with `Gemini Flash` rubric grader, 33 cases `df-001..df-033` including `Light SDD`, `atomic-step`, and `Project constitution`): all 1.00, rubric `[3, 3, 3, 3, 3]`. Runs: [1](eval-runs/2026-12-03-r8/run-1.json), [2](eval-runs/2026-12-03-r8/run-2.json), [3](eval-runs/2026-12-03-r8/run-3.json), [4](eval-runs/2026-12-03-r8/run-4.json), [5](eval-runs/2026-12-03-r8/run-5.json).
 - **Round 7** was the baseline for the first 27 cases (on `claude-opus-5-5`
   with `claude-sonnet-5-5` rubric grader): all 1.00, rubric 3, 3, 3, 3, 3.
   Runs: [1](eval-runs/2026-11-26-r7/run-1.json), [2](eval-runs/2026-11-26-r7/run-2.json), [3](eval-runs/2026-11-26-r7/run-3.json), [4](eval-runs/2026-11-26-r7/run-4.json), [5](eval-runs/2026-11-26-r7/run-5.json).
